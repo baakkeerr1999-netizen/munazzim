@@ -1,0 +1,3270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>مُنظّم — إدارة الوقت والمصاريف والراتب</title>
+  <meta name="description" content="تطبيق متكامل لتنظيم الوقت والمهام اليومية وإدارة الراتب والمصاريف والميزانية وأهداف الادخار." />
+    <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مُنظّم" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f4f6f8;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --card-border: #e2e8f0;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --accent: #0d9488;
+      --link: #0f766e;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #0f766e;
+      --chart-2: #0284c7;
+      --chart-3: #d97706;
+      --chart-4: #16a34a;
+      --chart-5: #e11d48;
+      --chart-6: #6366f1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1116;
+        --content: #111921;
+        --card: #131d26;
+        --sidebar: #0f171e;
+        --card-border: #22303c;
+        --border: #22303c;
+        --foreground: #e6edf3;
+        --muted-foreground: #8fa1b3;
+        --placeholder: #64748b;
+        --primary: #14b8a6;
+        --primary-foreground: #042f2e;
+        --secondary: #1b2833;
+        --secondary-foreground: #e6edf3;
+        --accent: #2dd4bf;
+        --link: #2dd4bf;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+        --chart-1: #14b8a6;
+        --chart-2: #38bdf8;
+        --chart-3: #fbbf24;
+        --chart-4: #4ade80;
+        --chart-5: #fb7185;
+        --chart-6: #818cf8;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+    header.sticky {
+      padding-top: calc(0.75rem + env(safe-area-inset-top));
+    }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth subtle enter transitions */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: fadeSlide 0.2s ease-out; }
+
+    /* Modal backdrop */
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Clean checkbox */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.15rem;
+      height: 1.15rem;
+      border: 1.5px solid var(--border);
+      border-radius: 0.375rem;
+      display: inline-grid;
+      place-content: center;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .custom-check:checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .custom-check:checked::before {
+      content: "";
+      width: 0.55rem;
+      height: 0.3rem;
+      border-left: 2px solid var(--primary-foreground);
+      border-bottom: 2px solid var(--primary-foreground);
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    /* Input focus ring */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <!-- App Shell -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 pb-20 sm:pb-10">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] -mx-3 px-3 sm:-mx-6 sm:px-6 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+              <path d="M17 3l4 4"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold leading-tight truncate">مُنظّم</h1>
+            <p id="header-date" class="text-xs text-[var(--muted-foreground)] truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-toggle-privacy" type="button" title="إخفاء أو إظهار المبالغ"
+            class="h-9 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center gap-1.5 text-xs">
+            <svg id="icon-eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="icon-eye-closed" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+              <line x1="2" x2="22" y1="2" y2="22"></line>
+            </svg>
+            <span class="hidden sm:inline">الخصوصية</span>
+          </button>
+
+          <button id="btn-open-settings" type="button" title="إعدادات الراتب والبيانات"
+            class="h-9 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center gap-1.5 text-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+            <span class="hidden sm:inline">الإعدادات</span>
+          </button>
+
+          <button id="btn-quick-expense" type="button"
+            class="h-9 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition text-xs font-semibold flex items-center gap-1.5">
+            <span>+ مصروف</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav aria-label="الأقسام الرئيسية" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">نظرة عامة</button>
+        <button data-tab="finance" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">المالية والراتب</button>
+        <button data-tab="commitments" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">المتكررة والديون</button>
+        <button data-tab="time" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">تنظيم الوقت</button>
+        <button data-tab="analytics" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">الأهداف والتحليلات</button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="mt-4 sm:mt-6 space-y-5">
+
+      <!-- ==================== VIEW: OVERVIEW ==================== -->
+      <section id="view-overview" class="tab-view space-y-5 view-enter">
+        <!-- Sample Data Notice -->
+        <div id="sample-banner" class="hidden flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs">
+          <span class="text-[var(--muted-foreground)]">أنت تتصفح بيانات تجريبية لتجربة التطبيق فوراً. يمكنك تعديلها أو البدء ببيانات فارغة.</span>
+          <button id="btn-clear-sample" type="button" class="text-[var(--link)] hover:underline font-medium shrink-0">البدء ببيانات فارغة</button>
+        </div>
+
+        <!-- Upcoming Commitments Alert -->
+        <div id="ov-commitments-alert" class="hidden flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]"></div>
+
+        <!-- Top KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="overview-kpis"></div>
+
+        <!-- Smart Safe-to-Spend & Quick Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-semibold">حاسبة الصرف اليومي الذكية</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">بناءً على الراتب المتبقي بعد الالتزامات الثابتة وهدف الادخار</p>
+              </div>
+              <span id="payday-countdown" class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums"></span>
+            </div>
+
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <div class="text-2xl sm:text-3xl font-bold tabular-nums" id="ov-safe-daily">0</div>
+              <div class="text-xs text-[var(--muted-foreground)]" id="ov-safe-note"></div>
+            </div>
+
+            <!-- Budget Allocation Strip -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">تقدم صرف الراتب هذا الشهر</span>
+                <span id="ov-spent-pct" class="font-semibold tabular-nums">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden flex" id="ov-progress-bar"></div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]" id="ov-progress-legend"></div>
+            </div>
+          </div>
+
+          <!-- Quick Add Actions -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <h2 class="text-sm font-semibold">إضافة سريعة</h2>
+            <button data-open-modal="tx" data-tx-type="expense" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition text-right flex items-center justify-between text-xs sm:text-sm">
+              <span>تسجيل مصروف جديد</span>
+              <span class="text-[var(--error)] font-bold">−</span>
+            </button>
+            <button data-open-modal="tx" data-tx-type="income" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition text-right flex items-center justify-between text-xs sm:text-sm">
+              <span>إضافة دخل إضافي</span>
+              <span class="text-[var(--success)] font-bold">+</span>
+            </button>
+            <button data-open-modal="task" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition text-right flex items-center justify-between text-xs sm:text-sm">
+              <span>إضافة مهمة جديدة</span>
+              <span class="text-[var(--primary)] font-bold">✓</span>
+            </button>
+            <button data-open-modal="block" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition text-right flex items-center justify-between text-xs sm:text-sm">
+              <span>حجز فترة في جدول اليوم</span>
+              <span class="text-[var(--link)] font-bold">◷</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Two Columns: Today's Schedule/Tasks + Mini Spending Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">مهام اليوم</h2>
+              <button data-goto="time" class="text-xs text-[var(--link)] hover:underline">عرض الجدول الكامل</button>
+            </div>
+            <div id="ov-today-tasks" class="divide-y divide-[var(--border)]"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">توزيع المصاريف هذا الشهر</h2>
+              <button data-goto="finance" class="text-xs text-[var(--link)] hover:underline">التفاصيل المالية</button>
+            </div>
+            <div id="ov-donut-wrap" class="flex flex-col sm:flex-row items-center gap-5 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">آخر العمليات المالية</h2>
+            <button data-goto="finance" class="text-xs text-[var(--link)] hover:underline">عرض الكل</button>
+          </div>
+          <div id="ov-recent-tx" class="divide-y divide-[var(--border)]"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: FINANCE ==================== -->
+      <section id="view-finance" class="tab-view hidden space-y-5 view-enter">
+        <!-- Salary & Monthly Summary -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">ملخص الراتب والميزانية الشهرية</h2>
+              <p id="fin-month-label" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-edit-salary" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">تعديل الراتب</button>
+              <button data-open-modal="tx" data-tx-type="income" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">+ دخل</button>
+              <button data-open-modal="tx" data-tx-type="expense" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">+ مصروف</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="fin-summary-grid"></div>
+        </div>
+
+        <!-- Rule Allocation (50/30/20 or custom) & Category Budgets -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold">توزيع الراتب (أساسيات / رغبات / ادخار)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">مقارنة بين النسبة المخططة والصرف الفعلي</p>
+              </div>
+              <button id="btn-edit-rules" type="button" class="text-xs text-[var(--link)] hover:underline shrink-0">تعديل النسب</button>
+            </div>
+            <div id="fin-allocation-bars" class="space-y-3.5 pt-1"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold">سقف الصرف حسب الفئة</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">راقب الفئات التي تقترب من الحد الشهري</p>
+              </div>
+              <button id="btn-edit-budgets" type="button" class="text-xs text-[var(--link)] hover:underline shrink-0">تعديل الحدود</button>
+            </div>
+            <div id="fin-category-budgets" class="space-y-3 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Transactions List -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-sm font-semibold">سجل المصاريف والدخل</h3>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input id="tx-search" type="search" placeholder="ابحث في العمليات..."
+                class="h-8 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs flex-1 sm:w-44 min-w-[140px]" />
+              <select id="tx-filter-type" class="h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+                <option value="all">كل الأنواع</option>
+                <option value="expense">مصاريف متغيرة</option>
+                <option value="fixed">التزامات ثابتة</option>
+                <option value="income">دخل إضافي</option>
+              </select>
+              <select id="tx-filter-cat" class="h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+                <option value="all">كل الفئات</option>
+              </select>
+            </div>
+          </div>
+          <div id="fin-tx-list" class="divide-y divide-[var(--border)]"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: COMMITMENTS (RECURRING & DEBTS) ==================== -->
+      <section id="view-commitments" class="tab-view hidden space-y-5 view-enter">
+        <!-- Commitments KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="commitments-kpis"></div>
+
+        <!-- Due Recurring Alert Banner -->
+        <div id="rec-due-banner" class="hidden flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs">
+          <span id="rec-due-text" class="text-[var(--foreground)]"></span>
+          <button id="btn-post-all-due" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 shrink-0">تسجيل كل المستحق</button>
+        </div>
+
+        <!-- Recurring Expenses -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">المصاريف المتكررة والاشتراكات</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">الإيجار، الإنترنت، المولدة، والاشتراكات الشهرية أو الأسبوعية أو السنوية</p>
+            </div>
+            <button data-open-modal="recurring" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">+ مصروف متكرر</button>
+          </div>
+          <div id="recurring-list" class="divide-y divide-[var(--border)]"></div>
+        </div>
+
+        <!-- Debts & Installments -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">الديون والأقساط</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">تابع ما عليك سداده، الأقساط الشهرية، والمبالغ المستحقة لك عند الآخرين</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-open-modal="debt" data-debt-direction="owe" data-debt-kind="installment" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">+ قسط / دين عليّ</button>
+              <button data-open-modal="debt" data-debt-direction="owed_to_me" data-debt-kind="debt" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">+ مبلغ لي</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button data-debt-filter="all" class="debt-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">الكل</button>
+            <button data-debt-filter="owe" class="debt-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">عليّ (نشطة)</button>
+            <button data-debt-filter="owed_to_me" class="debt-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">لي عند الآخرين</button>
+            <button data-debt-filter="paid" class="debt-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">مسددة بالكامل</button>
+          </div>
+
+          <div id="debts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: TIME ==================== -->
+      <section id="view-time" class="tab-view hidden space-y-5 view-enter">
+        <!-- Focus Timer + Day Selector -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">مؤقت التركيز (بومودورو)</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">اختر مدة الجلسة وربطها بمهمة لقياس إنتاجيتك اليوم</p>
+              </div>
+              <div class="flex items-center gap-1.5 text-xs">
+                <button data-timer-min="25" class="timer-preset px-2.5 py-1 rounded-lg border border-[var(--border)] transition">25 د</button>
+                <button data-timer-min="50" class="timer-preset px-2.5 py-1 rounded-lg border border-[var(--border)] transition">50 د</button>
+                <button data-timer-min="15" class="timer-preset px-2.5 py-1 rounded-lg border border-[var(--border)] transition">15 د</button>
+                <button data-timer-min="5" class="timer-preset px-2.5 py-1 rounded-lg border border-[var(--border)] transition">استراحة 5 د</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="relative w-24 h-24 shrink-0">
+                  <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="var(--secondary)" stroke-width="8"></circle>
+                    <circle id="timer-ring" cx="50" cy="50" r="42" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <div id="timer-display" class="absolute inset-0 flex items-center justify-center text-lg font-bold tabular-nums">25:00</div>
+                </div>
+                <div class="space-y-2">
+                  <select id="timer-task-select" class="h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs max-w-[200px]">
+                    <option value="">جلسة تركيز عامة</option>
+                  </select>
+                  <div class="flex items-center gap-2">
+                    <button id="timer-start-btn" type="button" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">بدء</button>
+                    <button id="timer-reset-btn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition">إعادة</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-right space-y-1 text-xs">
+                <div class="text-[var(--muted-foreground)]">تركيز اليوم</div>
+                <div class="text-xl font-bold tabular-nums" id="timer-today-mins">0 د</div>
+                <div class="text-[var(--muted-foreground)]" id="timer-sessions-count">0 جلسات مكتملة</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <h3 class="text-sm font-semibold">ملخص اليوم</h3>
+            <div id="time-summary-stats" class="space-y-3 text-xs"></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button data-open-modal="task" class="py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">+ مهمة</button>
+              <button data-open-modal="block" class="py-2 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">+ فترة زمنية</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Columns: Time Blocks Timeline + Task Manager -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Daily Timeline -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">جدول الوقت اليومي</h3>
+              <div class="flex items-center gap-2">
+                <input id="schedule-date" type="date" class="h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs tabular-nums" />
+                <button data-open-modal="block" class="h-8 px-2.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition">+ إضافة</button>
+              </div>
+            </div>
+            <div id="time-blocks-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Tasks List -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">قائمة المهام</h3>
+              <button data-open-modal="task" class="h-8 px-2.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition">+ مهمة جديدة</button>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button data-task-filter="all" class="task-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">الكل</button>
+              <button data-task-filter="today" class="task-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">اليوم</button>
+              <button data-task-filter="upcoming" class="task-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">قادمة</button>
+              <button data-task-filter="done" class="task-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition">مكتملة</button>
+            </div>
+            <div id="tasks-list" class="divide-y divide-[var(--border)]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ANALYTICS & GOALS ==================== -->
+      <section id="view-analytics" class="tab-view hidden space-y-5 view-enter">
+        <!-- Savings Goals -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">أهداف الادخار</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">حدد أهدافك المالية وتابع تقدمك نحوها خطوة بخطوة</p>
+            </div>
+            <button data-open-modal="goal" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">+ هدف جديد</button>
+          </div>
+          <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 7-Day Daily Spending Bar Chart -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-semibold">الصرف اليومي خلال آخر 7 أيام</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">مقارنة مع الحد اليومي المسموح للصرف المتغير</p>
+            </div>
+            <div id="chart-7day-wrap" class="w-full overflow-x-auto pt-1"></div>
+          </div>
+
+          <!-- Category Breakdown Donut -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-semibold">توزيع المصاريف حسب الفئة</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">إجمالي المصاريف والالتزامات للشهر الحالي</p>
+            </div>
+            <div id="an-donut-wrap" class="flex flex-col sm:flex-row items-center gap-5 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Time Distribution & Projection -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-semibold">توزيع الوقت المخطط حسب التصنيف</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">إجمالي الساعات في جدولك الزمني</p>
+            </div>
+            <div id="an-time-bars" class="space-y-3 pt-1"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-semibold">توقعات نهاية الشهر المالية</h3>
+            <div id="an-projection" class="space-y-3 text-xs"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs max-w-[92vw]">
+    <span id="toast-msg"></span>
+    <button id="toast-undo" type="button" class="hidden text-[var(--link)] font-semibold hover:underline shrink-0">تراجع</button>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" id="modal-panel">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="modal-title" class="text-base font-bold"></h2>
+        <button id="modal-close" type="button" class="w-8 h-8 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center text-lg leading-none" aria-label="إغلاق">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'munazzim_app_state_v1';
+
+      const CURRENCIES = [
+        { code: 'IQD', label: 'دينار عراقي (د.ع)', symbol: 'د.ع' },
+        { code: 'USD', label: 'دولار أمريكي ($)', symbol: '$' },
+        { code: 'SAR', label: 'ريال سعودي (ر.س)', symbol: 'ر.س' },
+        { code: 'AED', label: 'درهم إماراتي (د.إ)', symbol: 'د.إ' },
+        { code: 'JOD', label: 'دينار أردني (د.أ)', symbol: 'د.أ' },
+        { code: 'EGP', label: 'جنيه مصري (ج.م)', symbol: 'ج.م' },
+        { code: 'EUR', label: 'يورو (€)', symbol: '€' },
+      ];
+
+      const EXPENSE_CATEGORIES = [
+        { id: 'housing', name: 'سكن وفواتير', group: 'need', color: 'var(--chart-1)' },
+        { id: 'food', name: 'طعام وبقالة', group: 'need', color: 'var(--chart-2)' },
+        { id: 'transport', name: 'مواصلات', group: 'need', color: 'var(--chart-3)' },
+        { id: 'health', name: 'صحة وعلاج', group: 'need', color: 'var(--chart-4)' },
+        { id: 'debt_payment', name: 'أقساط وديون', group: 'need', color: 'var(--error)' },
+        { id: 'dining', name: 'مطاعم وكافيهات', group: 'want', color: 'var(--chart-5)' },
+        { id: 'shopping', name: 'تسوق وملابس', group: 'want', color: 'var(--chart-6)' },
+        { id: 'entertainment', name: 'ترفيه واشتراكات', group: 'want', color: 'var(--warning)' },
+        { id: 'education', name: 'تعليم وتطوير', group: 'need', color: 'var(--primary)' },
+        { id: 'savings_transfer', name: 'تحويل للادخار', group: 'saving', color: 'var(--success)' },
+        { id: 'other', name: 'أخرى', group: 'want', color: 'var(--muted-foreground)' },
+      ];
+
+      const INCOME_CATEGORIES = [
+        { id: 'bonus', name: 'مكافأة / حوافز' },
+        { id: 'freelance', name: 'عمل حر' },
+        { id: 'debt_collection', name: 'تحصيل دين' },
+        { id: 'gift', name: 'هدية / استرجاع' },
+        { id: 'other_income', name: 'دخل إضافي آخر' },
+      ];
+
+      const TIME_CATEGORIES = [
+        { id: 'work', name: 'عمل', color: 'var(--chart-1)' },
+        { id: 'study', name: 'دراسة وتطوير', color: 'var(--chart-2)' },
+        { id: 'personal', name: 'شخصي وعائلي', color: 'var(--chart-3)' },
+        { id: 'health', name: 'رياضة وصحة', color: 'var(--chart-4)' },
+        { id: 'finance', name: 'تخطيط مالي', color: 'var(--chart-5)' },
+        { id: 'rest', name: 'راحة', color: 'var(--chart-6)' },
+      ];
+
+      const PRIORITIES = {
+        high: { label: 'عالية', cls: 'text-[var(--error)] bg-[var(--secondary)]' },
+        medium: { label: 'متوسطة', cls: 'text-[var(--warning)] bg-[var(--secondary)]' },
+        low: { label: 'منخفضة', cls: 'text-[var(--muted-foreground)] bg-[var(--secondary)]' },
+      };
+
+      function todayISO() {
+        const d = new Date();
+        return toISODate(d);
+      }
+
+      function toISODate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function offsetDateISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return toISODate(d);
+      }
+
+      function currentMonthKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function buildSampleState() {
+        const today = todayISO();
+        const yesterday = offsetDateISO(-1);
+        const d2 = offsetDateISO(-2);
+        const d3 = offsetDateISO(-3);
+        const d4 = offsetDateISO(-4);
+        const tomorrow = offsetDateISO(1);
+        const monthStart = `${currentMonthKey()}-01`;
+
+        return {
+          isSample: true,
+          privacy: false,
+          activeTab: 'overview',
+          scheduleDate: today,
+          taskFilter: 'all',
+          settings: {
+            currency: 'IQD',
+            salary: 1500000,
+            payday: 1,
+            ruleNeeds: 50,
+            ruleWants: 30,
+            ruleSavings: 20,
+          },
+          categoryBudgets: {
+            housing: 450000,
+            food: 250000,
+            transport: 120000,
+            dining: 120000,
+            shopping: 100000,
+            entertainment: 60000,
+          },
+          transactions: [
+            { id: uid('tx'), type: 'fixed', category: 'housing', amount: 350000, note: 'إيجار السكن الشهري', date: monthStart },
+            { id: uid('tx'), type: 'fixed', category: 'housing', amount: 45000, note: 'اشتراك الإنترنت والكهرباء', date: monthStart },
+            { id: uid('tx'), type: 'expense', category: 'food', amount: 65000, note: 'تسوق أسبوعي من السوبرماركت', date: d4 },
+            { id: uid('tx'), type: 'expense', category: 'transport', amount: 25000, note: 'وقود وتنقلات', date: d3 },
+            { id: uid('tx'), type: 'income', category: 'freelance', amount: 200000, note: 'مشروع تصميم جانبي', date: d3 },
+            { id: uid('tx'), type: 'expense', category: 'dining', amount: 18000, note: 'غداء عمل مع الفريق', date: d2 },
+            { id: uid('tx'), type: 'expense', category: 'education', amount: 40000, note: 'دورة تدريبية أونلاين', date: d2 },
+            { id: uid('tx'), type: 'expense', category: 'shopping', amount: 55000, note: 'مستلزمات شخصية', date: yesterday },
+            { id: uid('tx'), type: 'expense', category: 'food', amount: 14000, note: 'خضار وفواكه', date: today },
+            { id: uid('tx'), type: 'expense', category: 'transport', amount: 8000, note: 'مواصلات الصباح', date: today },
+            { id: uid('tx'), type: 'expense', category: 'entertainment', amount: 15000, note: 'اشتراك شهري رقمي', date: yesterday },
+          ],
+          tasks: [
+            { id: uid('tk'), title: 'مراجعة فواتير الشهر والالتزامات الثابتة', dueDate: today, priority: 'high', duration: 25, category: 'finance', done: false },
+            { id: uid('tk'), title: 'إنجاز عرض المشروع الأسبوعي', dueDate: today, priority: 'high', duration: 90, category: 'work', done: false },
+            { id: uid('tk'), title: 'تمرين مشي أو رياضة خفيفة', dueDate: today, priority: 'medium', duration: 40, category: 'health', done: true },
+            { id: uid('tk'), title: 'متابعة درس جديد في البرمجة', dueDate: today, priority: 'medium', duration: 45, category: 'study', done: false },
+            { id: uid('tk'), title: 'تحضير قائمة مشتريات الأسبوع القادم', dueDate: tomorrow, priority: 'low', duration: 20, category: 'personal', done: false },
+          ],
+          timeBlocks: [
+            { id: uid('tb'), date: today, start: '08:30', end: '10:30', title: 'تركيز عميق على مهام العمل الأساسية', category: 'work', done: true },
+            { id: uid('tb'), date: today, start: '11:00', end: '12:00', title: 'اجتماع الفريق ومراجعة التقدم', category: 'work', done: false },
+            { id: uid('tb'), date: today, start: '14:00', end: '14:45', title: 'استراحة الغداء', category: 'rest', done: false },
+            { id: uid('tb'), date: today, start: '17:00', end: '17:45', title: 'ممارسة الرياضة', category: 'health', done: false },
+            { id: uid('tb'), date: today, start: '20:00', end: '21:00', title: 'تعلم وتطوير المهارات', category: 'study', done: false },
+            { id: uid('tb'), date: today, start: '21:15', end: '21:40', title: 'تسجيل مصاريف اليوم ومراجعة الميزانية', category: 'finance', done: false },
+          ],
+          goals: [
+            { id: uid('gl'), name: 'صندوق الطوارئ', target: 3000000, saved: 1150000, monthlyPlan: 200000 },
+            { id: uid('gl'), name: 'تطوير جهاز العمل (لابتوب)', target: 1600000, saved: 650000, monthlyPlan: 150000 },
+            { id: uid('gl'), name: 'رحلة أو إجازة سنوية', target: 1000000, saved: 250000, monthlyPlan: 100000 },
+          ],
+          debtFilter: 'all',
+          recurring: [
+            {
+              id: uid('rec'),
+              title: 'إيجار السكن الشهري',
+              amount: 350000,
+              category: 'housing',
+              frequency: 'monthly',
+              dayOfMonth: 1,
+              active: true,
+              lastPostedMonth: currentMonthKey(),
+              lastPostedDate: monthStart,
+              nextDueDate: offsetDateISO(10),
+            },
+            {
+              id: uid('rec'),
+              title: 'اشتراك الإنترنت',
+              amount: 35000,
+              category: 'housing',
+              frequency: 'monthly',
+              dayOfMonth: 25,
+              active: true,
+              lastPostedMonth: '',
+              lastPostedDate: '',
+              nextDueDate: today,
+            },
+            {
+              id: uid('rec'),
+              title: 'اشتراك المولدة (أمبيرات)',
+              amount: 45000,
+              category: 'housing',
+              frequency: 'monthly',
+              dayOfMonth: 28,
+              active: true,
+              lastPostedMonth: '',
+              lastPostedDate: '',
+              nextDueDate: offsetDateISO(2),
+            },
+            {
+              id: uid('rec'),
+              title: 'اشتراك النادي الرياضي',
+              amount: 40000,
+              category: 'health',
+              frequency: 'monthly',
+              dayOfMonth: 5,
+              active: true,
+              lastPostedMonth: '',
+              lastPostedDate: '',
+              nextDueDate: today,
+            },
+          ],
+          debts: [
+            {
+              id: uid('db'),
+              title: 'قسط جهاز هاتف / لابتوب',
+              direction: 'owe',
+              kind: 'installment',
+              person: 'متجر الإلكترونيات',
+              totalAmount: 900000,
+              paidAmount: 300000,
+              monthlyPayment: 75000,
+              installmentsTotal: 12,
+              installmentsPaid: 4,
+              dueDay: 27,
+              dueDate: '',
+              notes: 'بدون فوائد',
+              history: [
+                { id: uid('pay'), amount: 75000, date: offsetDateISO(-30), note: 'القسط الرابع' },
+              ],
+            },
+            {
+              id: uid('db'),
+              title: 'سلفة قصيرة الأجل',
+              direction: 'owe',
+              kind: 'debt',
+              person: 'محمد علي',
+              totalAmount: 200000,
+              paidAmount: 50000,
+              monthlyPayment: 0,
+              installmentsTotal: 0,
+              installmentsPaid: 0,
+              dueDay: 1,
+              dueDate: offsetDateISO(20),
+              notes: '',
+              history: [
+                { id: uid('pay'), amount: 50000, date: d3, note: 'دفعة أولى' },
+              ],
+            },
+            {
+              id: uid('db'),
+              title: 'مبلغ مُعار لصديق',
+              direction: 'owed_to_me',
+              kind: 'debt',
+              person: 'حسين كريم',
+              totalAmount: 150000,
+              paidAmount: 0,
+              monthlyPayment: 0,
+              installmentsTotal: 0,
+              installmentsPaid: 0,
+              dueDay: 1,
+              dueDate: offsetDateISO(14),
+              notes: 'وعد بالسداد بداية الشهر القادم',
+              history: [],
+            },
+          ],
+          focusLog: {
+            [today]: { minutes: 50, sessions: 2 },
+          },
+        };
+      }
+
+      function buildEmptyState() {
+        return {
+          isSample: false,
+          privacy: false,
+          activeTab: 'overview',
+          scheduleDate: todayISO(),
+          taskFilter: 'all',
+          debtFilter: 'all',
+          settings: {
+            currency: 'IQD',
+            salary: 0,
+            payday: 1,
+            ruleNeeds: 50,
+            ruleWants: 30,
+            ruleSavings: 20,
+          },
+          categoryBudgets: {},
+          transactions: [],
+          tasks: [],
+          timeBlocks: [],
+          goals: [],
+          recurring: [],
+          debts: [],
+          focusLog: {},
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildSampleState();
+          const parsed = JSON.parse(raw);
+          const base = buildEmptyState();
+          return {
+            ...base,
+            ...parsed,
+            settings: { ...base.settings, ...(parsed.settings || {}) },
+            categoryBudgets: parsed.categoryBudgets || {},
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            timeBlocks: Array.isArray(parsed.timeBlocks) ? parsed.timeBlocks : [],
+            goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+            recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
+            debts: Array.isArray(parsed.debts) ? parsed.debts : [],
+            focusLog: parsed.focusLog || {},
+          };
+        } catch (e) {
+          return buildSampleState();
+        }
+      }
+
+      let state = loadState();
+      let undoCallback = null;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getCurrencySymbol() {
+        const found = CURRENCIES.find(c => c.code === state.settings.currency);
+        return found ? found.symbol : state.settings.currency;
+      }
+
+      function formatNum(n) {
+        return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(n || 0));
+      }
+
+      function formatMoney(n, opts = {}) {
+        if (state.privacy && !opts.ignorePrivacy) return '•••••';
+        const val = Math.round(n || 0);
+        const sign = opts.signed ? (val > 0 ? '+' : val < 0 ? '−' : '') : (val < 0 ? '−' : '');
+        return `${sign}${formatNum(Math.abs(val))} ${getCurrencySymbol()}`;
+      }
+
+      function getCategoryMeta(catId, type) {
+        if (type === 'income') {
+          const found = INCOME_CATEGORIES.find(c => c.id === catId);
+          return found ? { ...found, color: 'var(--success)', group: 'income' } : { id: catId, name: 'دخل إضافي', color: 'var(--success)', group: 'income' };
+        }
+        return EXPENSE_CATEGORIES.find(c => c.id === catId) || EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1];
+      }
+
+      function getTimeCategoryMeta(catId) {
+        return TIME_CATEGORIES.find(c => c.id === catId) || TIME_CATEGORIES[0];
+      }
+
+      function formatArabicDate(iso) {
+        const d = iso ? new Date(iso + 'T12:00:00') : new Date();
+        try {
+          return new Intl.DateTimeFormat('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        } catch {
+          return iso || todayISO();
+        }
+      }
+
+      function formatArabicMonthYear() {
+        try {
+          return new Intl.DateTimeFormat('ar-IQ', { month: 'long', year: 'numeric' }).format(new Date());
+        } catch {
+          return currentMonthKey();
+        }
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        if (iso === todayISO()) return 'اليوم';
+        if (iso === offsetDateISO(1)) return 'غداً';
+        if (iso === offsetDateISO(-1)) return 'أمس';
+        const d = new Date(iso + 'T12:00:00');
+        try {
+          return new Intl.DateTimeFormat('ar-IQ', { day: 'numeric', month: 'short' }).format(d);
+        } catch {
+          return iso;
+        }
+      }
+
+      function daysLeftInCycle() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const todayDate = now.getDate();
+        const payday = Math.max(1, Math.min(28, Number(state.settings.payday) || 1));
+
+        let nextPay;
+        if (payday === 1) {
+          nextPay = new Date(y, m + 1, 1);
+        } else if (todayDate < payday) {
+          nextPay = new Date(y, m, payday);
+        } else {
+          nextPay = new Date(y, m + 1, payday);
+        }
+        const startOfToday = new Date(y, m, todayDate);
+        const diff = Math.round((nextPay - startOfToday) / 86400000);
+        return Math.max(1, diff);
+      }
+
+      function daysElapsedInMonth() {
+        return Math.max(1, new Date().getDate());
+      }
+
+      function computeFinanceStats() {
+        const mKey = currentMonthKey();
+        const today = todayISO();
+        const monthTx = state.transactions.filter(t => (t.date || '').startsWith(mKey));
+
+        const salary = Number(state.settings.salary) || 0;
+        const extraIncome = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const fixedSpent = monthTx.filter(t => t.type === 'fixed').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const variableSpent = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const todaySpent = monthTx.filter(t => t.date === today && (t.type === 'expense' || t.type === 'fixed')).reduce((s, t) => s + Number(t.amount || 0), 0);
+        const todayVariable = monthTx.filter(t => t.date === today && t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+
+        const totalIncome = salary + extraIncome;
+        const totalSpent = fixedSpent + variableSpent;
+        const remaining = totalIncome - totalSpent;
+
+        const plannedSavings = (salary * (Number(state.settings.ruleSavings) || 0)) / 100;
+        const plannedNeeds = (salary * (Number(state.settings.ruleNeeds) || 0)) / 100;
+        const plannedWants = (salary * (Number(state.settings.ruleWants) || 0)) / 100;
+
+        const unpostedCommitments = getUnpostedCommitmentsSummary();
+        const reservedCommitments = unpostedCommitments.reservedTotal;
+        const daysLeft = daysLeftInCycle();
+        const availableForVariable = Math.max(0, totalIncome - fixedSpent - plannedSavings - variableSpent - reservedCommitments);
+        const safeDaily = daysLeft > 0 ? availableForVariable / daysLeft : 0;
+        const spentPct = totalIncome > 0 ? Math.min(100, Math.round((totalSpent / totalIncome) * 100)) : 0;
+
+        // Group breakdown (actual)
+        const byCat = {};
+        let actualNeeds = 0;
+        let actualWants = 0;
+        let actualSavingsTransfer = 0;
+
+        monthTx.forEach(t => {
+          if (t.type === 'income') return;
+          const amt = Number(t.amount || 0);
+          byCat[t.category] = (byCat[t.category] || 0) + amt;
+          const meta = getCategoryMeta(t.category, t.type);
+          if (meta.group === 'saving') actualSavingsTransfer += amt;
+          else if (meta.group === 'need' || t.type === 'fixed') actualNeeds += amt;
+          else actualWants += amt;
+        });
+
+        const daysElapsed = daysElapsedInMonth();
+        const avgDailyVariable = variableSpent / daysElapsed;
+        const daysRemainingCalendar = Math.max(0, new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - daysElapsed);
+        const projectedMonthTotal = fixedSpent + reservedCommitments + variableSpent + avgDailyVariable * daysRemainingCalendar;
+        const projectedEndBalance = totalIncome - projectedMonthTotal;
+
+        return {
+          monthTx,
+          salary,
+          extraIncome,
+          totalIncome,
+          fixedSpent,
+          variableSpent,
+          totalSpent,
+          remaining,
+          todaySpent,
+          todayVariable,
+          plannedSavings,
+          plannedNeeds,
+          plannedWants,
+          actualNeeds,
+          actualWants,
+          actualSavingsTransfer,
+          daysLeft,
+          safeDaily,
+          spentPct,
+          byCat,
+          avgDailyVariable,
+          projectedMonthTotal,
+          projectedEndBalance,
+          unpostedCommitments,
+          reservedCommitments,
+        };
+      }
+
+      function showToast(msg, onUndo = null) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        const undoBtn = document.getElementById('toast-undo');
+        msgEl.textContent = msg;
+        undoCallback = onUndo;
+        undoBtn.classList.toggle('hidden', !onUndo);
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+          undoCallback = null;
+        }, onUndo ? 4500 : 2800);
+      }
+
+      document.getElementById('toast-undo').addEventListener('click', () => {
+        if (undoCallback) {
+          undoCallback();
+          undoCallback = null;
+          document.getElementById('toast').classList.add('hidden');
+          document.getElementById('toast').classList.remove('flex');
+        }
+      });
+
+      // ==================== RENDER HELPERS ====================
+
+      function renderDonut(container, byCat, totalSpent) {
+        const entries = Object.entries(byCat)
+          .filter(([, val]) => val > 0)
+          .sort((a, b) => b[1] - a[1]);
+
+        if (!entries.length || totalSpent <= 0) {
+          container.innerHTML = `<div class="w-full py-6 text-center text-xs text-[var(--muted-foreground)]">لا توجد مصاريف مسجلة لهذا الشهر بعد.</div>`;
+          return;
+        }
+
+        const r = 40;
+        const c = 2 * Math.PI * r;
+        let offset = 0;
+
+        const segments = entries.map(([catId, val]) => {
+          const meta = getCategoryMeta(catId, 'expense');
+          const frac = val / totalSpent;
+          const len = frac * c;
+          const seg = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${meta.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"><title>${escapeHtml(meta.name)}: ${escapeHtml(formatMoney(val))} (${Math.round(frac * 100)}%)</title></circle>`;
+          offset += len;
+          return seg;
+        }).join('');
+
+        const legend = entries.slice(0, 6).map(([catId, val]) => {
+          const meta = getCategoryMeta(catId, 'expense');
+          const pct = Math.round((val / totalSpent) * 100);
+          return `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color}"></span>
+                <span class="truncate">${escapeHtml(meta.name)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                <span class="font-medium">${escapeHtml(formatMoney(val))}</span>
+                <span class="text-[var(--muted-foreground)] w-8 text-left">${pct}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="relative w-36 h-36 shrink-0">
+            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--secondary)" stroke-width="14"></circle>
+              ${segments}
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+              <span class="text-xs text-[var(--muted-foreground)]">الإجمالي</span>
+              <span class="text-xs font-bold tabular-nums leading-tight">${escapeHtml(state.privacy ? '•••' : formatNum(totalSpent))}</span>
+            </div>
+          </div>
+          <div class="flex-1 w-full space-y-2 min-w-0">${legend}</div>
+        `;
+      }
+
+      function render7DayChart(container, safeDaily) {
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const iso = offsetDateISO(-i);
+          const d = new Date(iso + 'T12:00:00');
+          let label = iso.slice(5);
+          try {
+            label = new Intl.DateTimeFormat('ar-IQ', { weekday: 'short' }).format(d);
+          } catch {}
+          const spent = state.transactions
+            .filter(t => t.date === iso && t.type === 'expense')
+            .reduce((s, t) => s + Number(t.amount || 0), 0);
+          days.push({ iso, label, spent });
+        }
+
+        const maxVal = Math.max(safeDaily * 1.25, ...days.map(d => d.spent), 1);
+        const W = 420, H = 190;
+        const padL = 12, padR = 12, padT = 20, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const step = plotW / days.length;
+        const barW = Math.min(34, step * 0.56);
+
+        const limitY = padT + plotH - (Math.min(safeDaily, maxVal) / maxVal) * plotH;
+
+        const bars = days.map((d, idx) => {
+          const h = (d.spent / maxVal) * plotH;
+          const x = padL + idx * step + (step - barW) / 2;
+          const y = padT + plotH - h;
+          const over = safeDaily > 0 && d.spent > safeDaily;
+          const fill = over ? 'var(--error)' : 'var(--primary)';
+          const shortVal = state.privacy ? '••' : (d.spent >= 1000 ? `${Math.round(d.spent / 1000)}k` : String(Math.round(d.spent)));
+          return `
+            <g>
+              <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="5" fill="${fill}" opacity="0.9">
+                <title>${escapeHtml(d.iso)}: ${escapeHtml(formatMoney(d.spent))}</title>
+              </rect>
+              ${d.spent > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${escapeHtml(shortVal)}</text>` : ''}
+              <text x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${escapeHtml(d.label)}</text>
+            </g>
+          `;
+        }).join('');
+
+        const limitLine = safeDaily > 0 ? `
+          <line x1="${padL}" x2="${W - padR}" y1="${limitY.toFixed(1)}" y2="${limitY.toFixed(1)}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 4"></line>
+        ` : '';
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full max-w-full h-auto" role="img" aria-label="رسم بياني للصرف اليومي خلال آخر سبعة أيام">
+            <line x1="${padL}" x2="${W - padR}" y1="${padT + plotH}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1"></line>
+            ${limitLine}
+            ${bars}
+          </svg>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] mt-1">
+            <span>الخط المتقطع: الحد اليومي المقترح (${escapeHtml(formatMoney(safeDaily))})</span>
+            <span class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--primary)]"></span>ضمن الحد</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--error)]"></span>تجاوز الحد</span>
+            </span>
+          </div>
+        `;
+      }
+
+      function renderTaskRow(task, compact = false) {
+        const pr = PRIORITIES[task.priority] || PRIORITIES.medium;
+        const cat = getTimeCategoryMeta(task.category);
+        return `
+          <div class="py-2.5 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <input type="checkbox" class="custom-check mt-0.5" data-toggle-task="${escapeHtml(task.id)}" ${task.done ? 'checked' : ''} aria-label="إكمال المهمة" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm ${task.done ? 'line-through text-[var(--muted-foreground)]' : 'font-medium'} break-words">${escapeHtml(task.title)}</div>
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 text-xs text-[var(--muted-foreground)]">
+                  <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>${escapeHtml(cat.name)}</span>
+                  <span class="tabular-nums">${escapeHtml(formatShortDate(task.dueDate))}</span>
+                  ${task.duration ? `<span class="tabular-nums">${task.duration} د</span>` : ''}
+                  <span class="px-1.5 py-0.5 rounded ${pr.cls}">${pr.label}</span>
+                </div>
+              </div>
+            </div>
+            ${!compact ? `
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-edit-task="${escapeHtml(task.id)}" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] text-xs" title="تعديل">تعديل</button>
+                <button data-delete-task="${escapeHtml(task.id)}" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--secondary)] text-xs" title="حذف">حذف</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderTxRow(tx, showActions = true) {
+        const isInc = tx.type === 'income';
+        const isFixed = tx.type === 'fixed';
+        const meta = getCategoryMeta(tx.category, tx.type);
+        const amountCls = isInc ? 'text-[var(--success)]' : 'text-[var(--foreground)]';
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-8 h-8 rounded-xl bg-[var(--secondary)] flex items-center justify-center shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${meta.color}"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm font-medium truncate">${escapeHtml(tx.note || meta.name)}</div>
+                <div class="flex flex-wrap items-center gap-x-2 text-xs text-[var(--muted-foreground)]">
+                  <span>${escapeHtml(meta.name)}</span>
+                  ${isFixed ? `<span class="px-1.5 py-0.2 rounded bg-[var(--secondary)]">ثابت</span>` : ''}
+                  <span class="tabular-nums">${escapeHtml(formatShortDate(tx.date))}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs sm:text-sm font-semibold tabular-nums ${amountCls}">${escapeHtml(formatMoney(isInc ? tx.amount : -tx.amount, { signed: true }))}</span>
+              ${showActions ? `
+                <button data-edit-tx="${escapeHtml(tx.id)}" class="p-1 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]" title="تعديل">✎</button>
+                <button data-delete-tx="${escapeHtml(tx.id)}" class="p-1 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--secondary)]" title="حذف">×</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== RENDER VIEWS ====================
+
+      function renderHeader() {
+        document.getElementById('header-date').textContent = formatArabicDate();
+        document.getElementById('icon-eye-open').classList.toggle('hidden', state.privacy);
+        document.getElementById('icon-eye-closed').classList.toggle('hidden', !state.privacy);
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+            active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]'
+          }`;
+        });
+
+        document.querySelectorAll('.tab-view').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `view-${state.activeTab}`);
+        });
+      }
+
+      function renderOverview() {
+        const fin = computeFinanceStats();
+        const today = todayISO();
+        const todayTasks = state.tasks.filter(t => t.dueDate === today);
+        const doneToday = todayTasks.filter(t => t.done).length;
+        const focusToday = (state.focusLog[today] && state.focusLog[today].minutes) || 0;
+
+        const banner = document.getElementById('sample-banner');
+        banner.classList.toggle('hidden', !state.isSample);
+        banner.classList.toggle('flex', !!state.isSample);
+
+        // KPIs
+        const kpis = [
+          {
+            label: 'إجمالي الدخل المتاح',
+            val: formatMoney(fin.totalIncome),
+            sub: fin.extraIncome > 0 ? `راتب + ${formatMoney(fin.extraIncome)} إضافي` : 'الراتب الشهري',
+            accent: 'text-[var(--foreground)]',
+          },
+          {
+            label: 'المصروف حتى الآن',
+            val: formatMoney(fin.totalSpent),
+            sub: `اليوم: ${formatMoney(fin.todaySpent)}`,
+            accent: fin.totalSpent > fin.totalIncome && fin.totalIncome > 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]',
+          },
+          {
+            label: 'الرصيد المتبقي',
+            val: formatMoney(fin.remaining),
+            sub: `نسبة الصرف ${fin.spentPct}%`,
+            accent: fin.remaining < 0 ? 'text-[var(--error)]' : 'text-[var(--success)]',
+          },
+          {
+            label: 'مهام اليوم المنجزة',
+            val: `${doneToday} / ${todayTasks.length}`,
+            sub: `تركيز اليوم: ${focusToday} دقيقة`,
+            accent: 'text-[var(--primary)]',
+          },
+        ];
+
+        document.getElementById('overview-kpis').innerHTML = kpis.map(k => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(k.label)}</div>
+            <div class="text-base sm:text-xl font-bold tabular-nums ${k.accent}">${escapeHtml(k.val)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(k.sub)}</div>
+          </div>
+        `).join('');
+
+        // Safe-to-spend
+        document.getElementById('payday-countdown').textContent = `متبقٍ ${fin.daysLeft} يوم للراتب`;
+        document.getElementById('ov-safe-daily').textContent = formatMoney(fin.safeDaily);
+        const overToday = fin.safeDaily > 0 && fin.todayVariable > fin.safeDaily;
+        const reservedSuffix = fin.reservedCommitments > 0 ? ` · تم حجز ${formatMoney(fin.reservedCommitments)} لالتزامات قادمة` : '';
+        document.getElementById('ov-safe-note').textContent = fin.totalIncome <= 0
+          ? 'أضف راتبك الشهري من الإعدادات لحساب الحد اليومي بدقة.'
+          : overToday
+            ? `تجاوزت حد اليوم المتغير (${formatMoney(fin.todayVariable)} صرف متغير اليوم)${reservedSuffix}`
+            : `صرفت اليوم (متغير): ${formatMoney(fin.todayVariable)} · المتبقي لليوم: ${formatMoney(Math.max(0, fin.safeDaily - fin.todayVariable))}${reservedSuffix}`;
+
+        // Commitments alert strip on overview
+        const alertEl = document.getElementById('ov-commitments-alert');
+        if (alertEl) {
+          const unp = fin.unpostedCommitments;
+          const totalDueCount = unp.dueRecurring.length + unp.unpaidInstallments.length;
+          if (totalDueCount > 0) {
+            const parts = [];
+            if (unp.dueRecurring.length > 0) parts.push(`${unp.dueRecurring.length} مصروف متكرر (${formatMoney(unp.unpostedRecurringTotal)})`);
+            if (unp.unpaidInstallments.length > 0) parts.push(`${unp.unpaidInstallments.length} قسط شهري (${formatMoney(unp.unpostedInstallmentsTotal)})`);
+            alertEl.classList.remove('hidden');
+            alertEl.classList.add('flex');
+            alertEl.innerHTML = `
+              <span class="text-xs"><strong>التزامات قادمة غير مسجلة هذا الشهر:</strong> ${escapeHtml(parts.join(' و '))}</span>
+              <button data-goto="commitments" type="button" class="text-xs text-[var(--link)] hover:underline font-semibold shrink-0">عرض وتسجيل</button>
+            `;
+          } else {
+            alertEl.classList.add('hidden');
+            alertEl.classList.remove('flex');
+          }
+        }
+
+        // Progress bar (Fixed + Variable vs Income)
+        document.getElementById('ov-spent-pct').textContent = `${fin.spentPct}%`;
+        const denom = Math.max(fin.totalIncome, fin.totalSpent, 1);
+        const fixedW = (fin.fixedSpent / denom) * 100;
+        const varW = (fin.variableSpent / denom) * 100;
+        const resW = Math.max(0, Math.min(100 - fixedW - varW, (fin.reservedCommitments / denom) * 100));
+        document.getElementById('ov-progress-bar').innerHTML = `
+          <div style="width:${fixedW.toFixed(1)}%; background:var(--chart-1)" class="h-full transition-all"></div>
+          <div style="width:${varW.toFixed(1)}%; background:var(--chart-5)" class="h-full transition-all"></div>
+          ${resW > 0.3 ? `<div style="width:${resW.toFixed(1)}%; background:var(--warning)" class="h-full opacity-60 transition-all"></div>` : ''}
+        `;
+        document.getElementById('ov-progress-legend').innerHTML = `
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-1)"></span>التزامات مسجلة: ${escapeHtml(formatMoney(fin.fixedSpent))}</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-5)"></span>مصاريف متغيرة: ${escapeHtml(formatMoney(fin.variableSpent))}</span>
+          ${fin.reservedCommitments > 0 ? `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--warning)"></span>متكررة وأقساط قادمة: ${escapeHtml(formatMoney(fin.reservedCommitments))}</span>` : ''}
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--success)"></span>هدف الادخار: ${escapeHtml(formatMoney(fin.plannedSavings))}</span>
+        `;
+
+        // Today tasks
+        const tasksEl = document.getElementById('ov-today-tasks');
+        if (!todayTasks.length) {
+          tasksEl.innerHTML = `<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">لا توجد مهام لليوم بعد. أضف أول مهمة لتنظيم وقتك.</div>`;
+        } else {
+          const sorted = [...todayTasks].sort((a, b) => Number(a.done) - Number(b.done));
+          tasksEl.innerHTML = sorted.slice(0, 5).map(t => renderTaskRow(t, true)).join('');
+        }
+
+        // Donut
+        renderDonut(document.getElementById('ov-donut-wrap'), fin.byCat, fin.totalSpent);
+
+        // Recent transactions
+        const recent = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
+        const recentEl = document.getElementById('ov-recent-tx');
+        recentEl.innerHTML = recent.length
+          ? recent.map(tx => renderTxRow(tx, false)).join('')
+          : `<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">لا توجد عمليات مالية مسجلة بعد.</div>`;
+      }
+
+      function renderFinance() {
+        const fin = computeFinanceStats();
+        document.getElementById('fin-month-label').textContent = `شهر ${formatArabicMonthYear()} · يوم الراتب: ${state.settings.payday} من كل شهر`;
+
+        const cards = [
+          { label: 'الراتب الشهري', val: formatMoney(fin.salary) },
+          { label: 'دخل إضافي', val: formatMoney(fin.extraIncome), cls: 'text-[var(--success)]' },
+          { label: 'التزامات ثابتة', val: formatMoney(fin.fixedSpent) },
+          { label: 'مصاريف متغيرة', val: formatMoney(fin.variableSpent) },
+          { label: 'المتبقي الصافي', val: formatMoney(fin.remaining), cls: fin.remaining < 0 ? 'text-[var(--error)]' : 'text-[var(--success)]' },
+        ];
+        document.getElementById('fin-summary-grid').innerHTML = cards.map(c => `
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(c.label)}</div>
+            <div class="text-sm sm:text-base font-bold tabular-nums ${c.cls || ''}">${escapeHtml(c.val)}</div>
+          </div>
+        `).join('');
+
+        // Allocation rule bars
+        const allocs = [
+          { label: `الأساسيات (${state.settings.ruleNeeds}%)`, planned: fin.plannedNeeds, actual: fin.actualNeeds, color: 'var(--chart-1)' },
+          { label: `الرغبات (${state.settings.ruleWants}%)`, planned: fin.plannedWants, actual: fin.actualWants, color: 'var(--chart-5)' },
+          { label: `الادخار (${state.settings.ruleSavings}%)`, planned: fin.plannedSavings, actual: Math.max(fin.actualSavingsTransfer, 0), hint: fin.actualSavingsTransfer === 0 ? `متبقٍ متاح: ${formatMoney(Math.max(0, fin.remaining))}` : '', color: 'var(--success)' },
+        ];
+
+        document.getElementById('fin-allocation-bars').innerHTML = allocs.map(a => {
+          const pct = a.planned > 0 ? Math.min(100, Math.round((a.actual / a.planned) * 100)) : 0;
+          const over = a.label.includes('الادخار') ? false : a.planned > 0 && a.actual > a.planned;
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium">${escapeHtml(a.label)}</span>
+                <span class="tabular-nums ${over ? 'text-[var(--error)] font-semibold' : 'text-[var(--muted-foreground)]'}">
+                  ${escapeHtml(formatMoney(a.actual))} / ${escapeHtml(formatMoney(a.planned))}
+                </span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${over ? 'var(--error)' : a.color}"></div>
+              </div>
+              ${a.hint ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(a.hint)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // Category budgets
+        const budgetEntries = EXPENSE_CATEGORIES.filter(c => Number(state.categoryBudgets[c.id]) > 0);
+        const cbEl = document.getElementById('fin-category-budgets');
+        if (!budgetEntries.length) {
+          cbEl.innerHTML = `<div class="py-5 text-center text-xs text-[var(--muted-foreground)]">لم تحدد سقوفاً شهرية للفئات بعد. اضغط "تعديل الحدود" للبدء.</div>`;
+        } else {
+          cbEl.innerHTML = budgetEntries.map(c => {
+            const limit = Number(state.categoryBudgets[c.id]);
+            const spent = fin.byCat[c.id] || 0;
+            const pct = Math.min(100, Math.round((spent / limit) * 100));
+            const barColor = spent > limit ? 'var(--error)' : pct >= 80 ? 'var(--warning)' : c.color;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span>${escapeHtml(c.name)}</span>
+                  <span class="tabular-nums ${spent > limit ? 'text-[var(--error)] font-semibold' : 'text-[var(--muted-foreground)]'}">${escapeHtml(formatMoney(spent))} / ${escapeHtml(formatMoney(limit))}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${barColor}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Populate category filter options
+        const catFilter = document.getElementById('tx-filter-cat');
+        const prevCat = catFilter.value;
+        catFilter.innerHTML = `<option value="all">كل الفئات</option>` +
+          EXPENSE_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
+          INCOME_CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (دخل)</option>`).join('');
+        if ([...catFilter.options].some(o => o.value === prevCat)) catFilter.value = prevCat;
+
+        renderTransactionsList();
+      }
+
+      function renderTransactionsList() {
+        const search = (document.getElementById('tx-search').value || '').trim().toLowerCase();
+        const typeF = document.getElementById('tx-filter-type').value;
+        const catF = document.getElementById('tx-filter-cat').value;
+
+        let list = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        if (typeF !== 'all') list = list.filter(t => t.type === typeF);
+        if (catF !== 'all') list = list.filter(t => t.category === catF);
+        if (search) {
+          list = list.filter(t => {
+            const meta = getCategoryMeta(t.category, t.type);
+            return (t.note || '').toLowerCase().includes(search) || meta.name.toLowerCase().includes(search);
+          });
+        }
+
+        const el = document.getElementById('fin-tx-list');
+        el.innerHTML = list.length
+          ? list.map(t => renderTxRow(t, true)).join('')
+          : `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">لا توجد عمليات مطابقة للبحث.</div>`;
+      }
+
+      function renderTime() {
+        const schedInput = document.getElementById('schedule-date');
+        schedInput.value = state.scheduleDate || todayISO();
+
+        const today = todayISO();
+        const dayBlocks = state.timeBlocks
+          .filter(b => b.date === schedInput.value)
+          .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+
+        const totalPlannedMin = dayBlocks.reduce((s, b) => s + diffMinutes(b.start, b.end), 0);
+        const doneBlocks = dayBlocks.filter(b => b.done).length;
+        const todayTasks = state.tasks.filter(t => t.dueDate === today);
+        const pendingTasks = state.tasks.filter(t => !t.done).length;
+        const focusToday = state.focusLog[today] || { minutes: 0, sessions: 0 };
+
+        document.getElementById('timer-today-mins').textContent = `${focusToday.minutes || 0} د`;
+        document.getElementById('timer-sessions-count').textContent = `${focusToday.sessions || 0} جلسات مكتملة`;
+
+        // Timer task selector
+        const sel = document.getElementById('timer-task-select');
+        const prevTask = sel.value;
+        sel.innerHTML = `<option value="">جلسة تركيز عامة</option>` +
+          state.tasks.filter(t => !t.done).map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)}</option>`).join('');
+        if ([...sel.options].some(o => o.value === prevTask)) sel.value = prevTask;
+
+        // Summary stats
+        document.getElementById('time-summary-stats').innerHTML = `
+          <div class="flex justify-between py-1.5 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">الوقت المخطط لليوم المختار</span>
+            <span class="font-semibold tabular-nums">${(totalPlannedMin / 60).toFixed(1)} س</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">فترات منجزة</span>
+            <span class="font-semibold tabular-nums">${doneBlocks} / ${dayBlocks.length}</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">مهام اليوم</span>
+            <span class="font-semibold tabular-nums">${todayTasks.filter(t => t.done).length} / ${todayTasks.length}</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-[var(--muted-foreground)]">مهام قيد الانتظار (الكل)</span>
+            <span class="font-semibold tabular-nums">${pendingTasks}</span>
+          </div>
+        `;
+
+        // Blocks list
+        const blocksEl = document.getElementById('time-blocks-list');
+        if (!dayBlocks.length) {
+          blocksEl.innerHTML = `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">لا توجد فترات زمنية لهذا اليوم. أضف أول فترة لتخطيط يومك بوضوح.</div>`;
+        } else {
+          blocksEl.innerHTML = dayBlocks.map(b => {
+            const cat = getTimeCategoryMeta(b.category);
+            const mins = diffMinutes(b.start, b.end);
+            return `
+              <div class="flex items-stretch gap-3 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <div class="w-16 shrink-0 text-center flex flex-col justify-center tabular-nums text-xs">
+                  <span class="font-semibold">${escapeHtml(b.start)}</span>
+                  <span class="text-[var(--muted-foreground)]">${escapeHtml(b.end)}</span>
+                </div>
+                <div class="w-1 rounded-full shrink-0" style="background:${cat.color}"></div>
+                <div class="flex-1 min-w-0 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" class="custom-check" data-toggle-block="${escapeHtml(b.id)}" ${b.done ? 'checked' : ''} />
+                      <span class="text-xs sm:text-sm font-medium truncate ${b.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(b.title)}</span>
+                    </label>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-1 flex items-center gap-2">
+                      <span>${escapeHtml(cat.name)}</span>
+                      <span class="tabular-nums">${mins > 0 ? `${mins} د` : ''}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-edit-block="${escapeHtml(b.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="تعديل">✎</button>
+                    <button data-delete-block="${escapeHtml(b.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]" title="حذف">×</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Task filters
+        document.querySelectorAll('.task-filter-btn').forEach(btn => {
+          const active = btn.dataset.taskFilter === state.taskFilter;
+          btn.className = `task-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition ${
+            active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+              : 'bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+          }`;
+        });
+
+        let tasks = [...state.tasks];
+        if (state.taskFilter === 'today') tasks = tasks.filter(t => t.dueDate === today);
+        else if (state.taskFilter === 'upcoming') tasks = tasks.filter(t => !t.done && t.dueDate >= today);
+        else if (state.taskFilter === 'done') tasks = tasks.filter(t => t.done);
+
+        tasks.sort((a, b) => {
+          if (a.done !== b.done) return Number(a.done) - Number(b.done);
+          const pOrder = { high: 0, medium: 1, low: 2 };
+          if (pOrder[a.priority] !== pOrder[b.priority]) return pOrder[a.priority] - pOrder[b.priority];
+          return (a.dueDate || '').localeCompare(b.dueDate || '');
+        });
+
+        const tasksEl = document.getElementById('tasks-list');
+        tasksEl.innerHTML = tasks.length
+          ? tasks.map(t => renderTaskRow(t, false)).join('')
+          : `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">لا توجد مهام ضمن هذا التصنيف.</div>`;
+
+        updateTimerUI();
+      }
+
+      function renderAnalytics() {
+        const fin = computeFinanceStats();
+
+        // Goals
+        const goalsEl = document.getElementById('goals-grid');
+        if (!state.goals.length) {
+          goalsEl.innerHTML = `<div class="md:col-span-2 lg:col-span-3 py-6 text-center text-xs text-[var(--muted-foreground)]">لا توجد أهداف ادخار حالياً. أنشئ هدفاً مثل صندوق الطوارئ أو شراء جهاز.</div>`;
+        } else {
+          goalsEl.innerHTML = state.goals.map(g => {
+            const target = Math.max(1, Number(g.target) || 1);
+            const saved = Math.max(0, Number(g.saved) || 0);
+            const pct = Math.min(100, Math.round((saved / target) * 100));
+            const rem = Math.max(0, target - saved);
+            const months = g.monthlyPlan > 0 && rem > 0 ? Math.ceil(rem / g.monthlyPlan) : 0;
+            return `
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-semibold truncate">${escapeHtml(g.name)}</h3>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">${pct}% مكتمل</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-edit-goal="${escapeHtml(g.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="تعديل">✎</button>
+                    <button data-delete-goal="${escapeHtml(g.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]" title="حذف">×</button>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs tabular-nums">
+                    <span class="font-semibold">${escapeHtml(formatMoney(saved))}</span>
+                    <span class="text-[var(--muted-foreground)]">${escapeHtml(formatMoney(target))}</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+                    <div class="h-full rounded-full bg-[var(--success)] transition-all" style="width:${pct}%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="text-[var(--muted-foreground)]">${rem === 0 ? 'تم تحقيق الهدف 🎉' : months > 0 ? `حوالي ${months} شهر متبقٍ` : `متبقٍ ${formatMoney(rem)}`}</span>
+                  <button data-deposit-goal="${escapeHtml(g.id)}" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition font-medium shrink-0">+ إيداع</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Charts
+        render7DayChart(document.getElementById('chart-7day-wrap'), fin.safeDaily);
+        renderDonut(document.getElementById('an-donut-wrap'), fin.byCat, fin.totalSpent);
+
+        // Time distribution bars
+        const timeTotals = {};
+        let totalTimeMin = 0;
+        state.timeBlocks.forEach(b => {
+          const mins = diffMinutes(b.start, b.end);
+          if (mins > 0) {
+            timeTotals[b.category] = (timeTotals[b.category] || 0) + mins;
+            totalTimeMin += mins;
+          }
+        });
+
+        const timeBarsEl = document.getElementById('an-time-bars');
+        const entries = Object.entries(timeTotals).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) {
+          timeBarsEl.innerHTML = `<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">أضف فترات في جدول الوقت لعرض توزيع ساعاتك هنا.</div>`;
+        } else {
+          timeBarsEl.innerHTML = entries.map(([catId, mins]) => {
+            const meta = getTimeCategoryMeta(catId);
+            const pct = Math.round((mins / totalTimeMin) * 100);
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span>${escapeHtml(meta.name)}</span>
+                  <span class="tabular-nums text-[var(--muted-foreground)]">${(mins / 60).toFixed(1)} س (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${pct}%; background:${meta.color}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Projection
+        document.getElementById('an-projection').innerHTML = `
+          <div class="flex justify-between py-2 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">معدل الصرف المتغير اليومي</span>
+            <span class="font-semibold tabular-nums">${escapeHtml(formatMoney(fin.avgDailyVariable))}</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">الصرف المتوقع بنهاية الشهر</span>
+            <span class="font-semibold tabular-nums">${escapeHtml(formatMoney(fin.projectedMonthTotal))}</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">الفائض / العجز المتوقع</span>
+            <span class="font-bold tabular-nums ${fin.projectedEndBalance < 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}">${escapeHtml(formatMoney(fin.projectedEndBalance, { signed: true }))}</span>
+          </div>
+          <div class="pt-1 text-[var(--muted-foreground)] leading-relaxed">
+            ${fin.projectedEndBalance >= fin.plannedSavings
+              ? 'أداؤك ممتاز! تسير على خطى ثابتة لتحقيق هدف الادخار الشهري مع فائض إضافي.'
+              : fin.projectedEndBalance >= 0
+                ? `متوقع أن تنهي الشهر برصيد إيجابي، لكن أقل من هدف الادخار (${formatMoney(fin.plannedSavings)}). حاول ضبط الصرف اليومي عند ${formatMoney(fin.safeDaily)}.`
+                : 'تنبيه: وتيرة الصرف الحالية قد تتجاوز دخلك الشهري قبل نهاية الشهر. راجع المصاريف المتغيرة وحدد الأولويات.'}
+          </div>
+        `;
+      }
+
+      function getRecurringMonthlyEquivalent(rec) {
+        const amt = Number(rec.amount) || 0;
+        if (rec.frequency === 'weekly') return amt * 4.33;
+        if (rec.frequency === 'yearly') return amt / 12;
+        return amt;
+      }
+
+      function isRecurringPostedThisPeriod(rec) {
+        const today = todayISO();
+        if (rec.frequency === 'weekly') {
+          if (!rec.lastPostedDate) return false;
+          const diff = (new Date(today + 'T12:00:00') - new Date(rec.lastPostedDate + 'T12:00:00')) / 86400000;
+          return diff < 6;
+        }
+        return rec.lastPostedMonth === currentMonthKey();
+      }
+
+      function isRecurringDueThisMonth(rec) {
+        if (!rec.active) return false;
+        const today = todayISO();
+        if (rec.frequency === 'weekly') {
+          return !isRecurringPostedThisPeriod(rec);
+        }
+        if (rec.frequency === 'yearly') {
+          return (rec.nextDueDate || '').startsWith(currentMonthKey());
+        }
+        return true;
+      }
+
+      function isRecurringOverdueOrToday(rec) {
+        if (!rec.active || isRecurringPostedThisPeriod(rec)) return false;
+        const today = todayISO();
+        if (rec.nextDueDate && rec.nextDueDate <= today) return true;
+        if (rec.frequency === 'monthly' && new Date().getDate() >= (Number(rec.dayOfMonth) || 1)) return true;
+        return false;
+      }
+
+      function getDebtPaidThisMonth(debt) {
+        const mKey = currentMonthKey();
+        const histSum = Array.isArray(debt.history)
+          ? debt.history.filter(p => (p.date || '').startsWith(mKey)).reduce((s, p) => s + Number(p.amount || 0), 0)
+          : 0;
+        if (histSum > 0) return histSum;
+        return state.transactions
+          .filter(t => t.debtId === debt.id && (t.date || '').startsWith(mKey))
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+      }
+
+      function getUnpostedCommitmentsSummary() {
+        const dueRecurring = state.recurring.filter(r => r.active && isRecurringDueThisMonth(r) && !isRecurringPostedThisPeriod(r));
+        const unpostedRecurringTotal = dueRecurring.reduce((s, r) => s + Number(r.amount || 0), 0);
+
+        const unpaidInstallments = state.debts.filter(d => {
+          if (d.direction !== 'owe' || d.kind !== 'installment') return false;
+          const rem = Math.max(0, Number(d.totalAmount) - Number(d.paidAmount || 0));
+          if (rem <= 0 || !(Number(d.monthlyPayment) > 0)) return false;
+          return getDebtPaidThisMonth(d) < Number(d.monthlyPayment);
+        });
+        const unpostedInstallmentsTotal = unpaidInstallments.reduce((s, d) => {
+          const rem = Math.max(0, Number(d.totalAmount) - Number(d.paidAmount || 0));
+          const leftForMonth = Math.max(0, Number(d.monthlyPayment) - getDebtPaidThisMonth(d));
+          return s + Math.min(rem, leftForMonth);
+        }, 0);
+
+        const overdueRecurring = dueRecurring.filter(isRecurringOverdueOrToday);
+        return {
+          dueRecurring,
+          overdueRecurring,
+          unpostedRecurringTotal,
+          unpaidInstallments,
+          unpostedInstallmentsTotal,
+          reservedTotal: unpostedRecurringTotal + unpostedInstallmentsTotal,
+        };
+      }
+
+      function renderCommitments() {
+        const activeRec = state.recurring.filter(r => r.active);
+        const monthlyRecTotal = activeRec.reduce((s, r) => s + getRecurringMonthlyEquivalent(r), 0);
+        const oweRemaining = state.debts
+          .filter(d => d.direction === 'owe')
+          .reduce((s, d) => s + Math.max(0, Number(d.totalAmount) - Number(d.paidAmount || 0)), 0);
+        const owedToMeRemaining = state.debts
+          .filter(d => d.direction === 'owed_to_me')
+          .reduce((s, d) => s + Math.max(0, Number(d.totalAmount) - Number(d.paidAmount || 0)), 0);
+        const monthlyInstallmentsTotal = state.debts
+          .filter(d => d.direction === 'owe' && d.kind === 'installment' && Number(d.paidAmount || 0) < Number(d.totalAmount))
+          .reduce((s, d) => s + Math.min(Number(d.monthlyPayment || 0), Math.max(0, Number(d.totalAmount) - Number(d.paidAmount || 0))), 0);
+
+        const kpis = [
+          { label: 'مصاريف متكررة (شهرياً)', val: formatMoney(monthlyRecTotal), sub: `${activeRec.length} نشط من ${state.recurring.length}`, cls: '' },
+          { label: 'أقساط شهرية نشطة', val: formatMoney(monthlyInstallmentsTotal), sub: 'ضمن الالتزامات الشهرية', cls: 'text-[var(--warning)]' },
+          { label: 'إجمالي عليك (ديون وأقساط)', val: formatMoney(oweRemaining), sub: 'المتبقي للسداد', cls: oweRemaining > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]' },
+          { label: 'إجمالي لك عند الآخرين', val: formatMoney(owedToMeRemaining), sub: 'مبالغ قيد التحصيل', cls: 'text-[var(--success)]' },
+        ];
+        document.getElementById('commitments-kpis').innerHTML = kpis.map(k => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(k.label)}</div>
+            <div class="text-base sm:text-xl font-bold tabular-nums ${k.cls}">${escapeHtml(k.val)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(k.sub)}</div>
+          </div>
+        `).join('');
+
+        // Due banner
+        const unposted = getUnpostedCommitmentsSummary();
+        const dueBanner = document.getElementById('rec-due-banner');
+        if (unposted.dueRecurring.length > 0) {
+          dueBanner.classList.remove('hidden');
+          dueBanner.classList.add('flex');
+          document.getElementById('rec-due-text').textContent = `لديك ${unposted.dueRecurring.length} مصروفات متكررة غير مسجلة لهذا الشهر بإجمالي ${formatMoney(unposted.unpostedRecurringTotal)}.`;
+        } else {
+          dueBanner.classList.add('hidden');
+          dueBanner.classList.remove('flex');
+        }
+
+        // Recurring list
+        const recEl = document.getElementById('recurring-list');
+        if (!state.recurring.length) {
+          recEl.innerHTML = `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">لا توجد مصاريف متكررة بعد. أضف الإيجار أو الإنترنت أو الاشتراكات لمتابعتها بسهولة.</div>`;
+        } else {
+          const freqLabels = { monthly: 'شهري', weekly: 'أسبوعي', yearly: 'سنوي' };
+          recEl.innerHTML = state.recurring.map(r => {
+            const cat = getCategoryMeta(r.category, 'fixed');
+            const posted = isRecurringPostedThisPeriod(r);
+            const overdue = isRecurringOverdueOrToday(r);
+            return `
+              <div class="py-3 flex flex-wrap items-center justify-between gap-3 ${r.active ? '' : 'opacity-60'}">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                  <input type="checkbox" class="custom-check mt-1" data-toggle-recurring="${escapeHtml(r.id)}" ${r.active ? 'checked' : ''} title="تفعيل أو إيقاف" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(r.title)}</span>
+                      <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${freqLabels[r.frequency] || 'شهري'}</span>
+                      ${posted ? `<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)]">مسجل</span>` : overdue ? `<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--error)]">مستحق الآن</span>` : ''}
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums">
+                      <span>${escapeHtml(cat.name)}</span>
+                      ${r.frequency !== 'weekly' ? `<span>يوم ${r.dayOfMonth || 1}</span>` : ''}
+                      ${r.nextDueDate ? `<span>القادم: ${escapeHtml(formatShortDate(r.nextDueDate))}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs sm:text-sm font-bold tabular-nums">${escapeHtml(formatMoney(r.amount))}</span>
+                  ${r.active && !posted ? `<button data-post-recurring="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">تسجيل الآن</button>` : ''}
+                  <button data-edit-recurring="${escapeHtml(r.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="تعديل">✎</button>
+                  <button data-delete-recurring="${escapeHtml(r.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]" title="حذف">×</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Debt filters
+        const currentDF = state.debtFilter || 'all';
+        document.querySelectorAll('.debt-filter-btn').forEach(btn => {
+          const active = btn.dataset.debtFilter === currentDF;
+          btn.className = `debt-filter-btn px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition ${
+            active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+              : 'bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+          }`;
+        });
+
+        let debts = [...state.debts];
+        if (currentDF === 'owe') debts = debts.filter(d => d.direction === 'owe' && Number(d.paidAmount || 0) < Number(d.totalAmount));
+        else if (currentDF === 'owed_to_me') debts = debts.filter(d => d.direction === 'owed_to_me' && Number(d.paidAmount || 0) < Number(d.totalAmount));
+        else if (currentDF === 'paid') debts = debts.filter(d => Number(d.paidAmount || 0) >= Number(d.totalAmount));
+
+        const debtsEl = document.getElementById('debts-grid');
+        if (!debts.length) {
+          debtsEl.innerHTML = `<div class="md:col-span-2 py-8 text-center text-xs text-[var(--muted-foreground)]">لا توجد ديون أو أقساط ضمن هذا التصنيف.</div>`;
+          return;
+        }
+
+        debtsEl.innerHTML = debts.map(d => {
+          const isOwe = d.direction === 'owe';
+          const total = Math.max(1, Number(d.totalAmount) || 1);
+          const paid = Math.min(total, Math.max(0, Number(d.paidAmount) || 0));
+          const rem = Math.max(0, total - paid);
+          const pct = Math.round((paid / total) * 100);
+          const done = rem === 0;
+          const paidThisMonth = getDebtPaidThisMonth(d);
+          const barColor = done ? 'var(--success)' : isOwe ? 'var(--chart-1)' : 'var(--success)';
+          return `
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] ${isOwe ? 'text-[var(--error)]' : 'text-[var(--success)]'} font-medium">${isOwe ? 'عليّ' : 'لي'}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${d.kind === 'installment' ? 'أقساط' : 'دين'}</span>
+                    ${done ? `<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] font-medium">مسدد ✓</span>` : ''}
+                  </div>
+                  <h4 class="text-sm font-semibold truncate">${escapeHtml(d.title)}</h4>
+                  ${d.person ? `<div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(d.person)}</div>` : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button data-history-debt="${escapeHtml(d.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="سجل الدفعات">سجل</button>
+                  <button data-edit-debt="${escapeHtml(d.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="تعديل">✎</button>
+                  <button data-delete-debt="${escapeHtml(d.id)}" class="p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]" title="حذف">×</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs tabular-nums">
+                  <span class="font-semibold">المتبقي: ${escapeHtml(formatMoney(rem))}</span>
+                  <span class="text-[var(--muted-foreground)]">${pct}% (${escapeHtml(formatMoney(paid))} / ${escapeHtml(formatMoney(total))})</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${barColor}"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="text-[var(--muted-foreground)] tabular-nums space-x-2 space-x-reverse">
+                  ${d.kind === 'installment' && d.monthlyPayment > 0 ? `<span>القسط: ${escapeHtml(formatMoney(d.monthlyPayment))}</span>` : ''}
+                  ${d.kind === 'installment' && d.installmentsTotal > 0 ? `<span>(${d.installmentsPaid || 0}/${d.installmentsTotal} قسط)</span>` : ''}
+                  ${d.kind === 'installment' && d.dueDay ? `<span>يوم ${d.dueDay}</span>` : ''}
+                  ${d.dueDate && d.kind !== 'installment' ? `<span>الاستحقاق: ${escapeHtml(formatShortDate(d.dueDate))}</span>` : ''}
+                  ${!done && d.kind === 'installment' && paidThisMonth >= d.monthlyPayment && d.monthlyPayment > 0 ? `<span class="text-[var(--success)]">مدفوع هذا الشهر ✓</span>` : ''}
+                </div>
+                ${!done ? `
+                  <button data-pay-debt="${escapeHtml(d.id)}" class="px-3 py-1 rounded-lg bg-[var(--secondary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition font-medium shrink-0">
+                    ${isOwe ? 'تسجيل دفعة' : 'تسجيل تحصيل'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        if (state.activeTab === 'overview') renderOverview();
+        if (state.activeTab === 'finance') renderFinance();
+        if (state.activeTab === 'commitments') renderCommitments();
+        if (state.activeTab === 'time') renderTime();
+        if (state.activeTab === 'analytics') renderAnalytics();
+      }
+
+      function diffMinutes(start, end) {
+        if (!start || !end) return 0;
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        if (Number.isNaN(sh) || Number.isNaN(eh)) return 0;
+        return Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
+      }
+
+      // ==================== POMODORO TIMER ====================
+
+      let timerDuration = 25 * 60;
+      let timerRemaining = 25 * 60;
+      let timerRunning = false;
+      let timerInterval = null;
+
+      function updateTimerUI() {
+        const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+        const s = String(timerRemaining % 60).padStart(2, '0');
+        const disp = document.getElementById('timer-display');
+        if (disp) disp.textContent = `${m}:${s}`;
+        const ring = document.getElementById('timer-ring');
+        if (ring) {
+          const circum = 263.89;
+          const pct = timerDuration > 0 ? timerRemaining / timerDuration : 1;
+          ring.style.strokeDashoffset = String(circum * (1 - pct));
+        }
+        const btn = document.getElementById('timer-start-btn');
+        if (btn) btn.textContent = timerRunning ? 'إيقاف مؤقت' : 'بدء';
+        document.querySelectorAll('.timer-preset').forEach(p => {
+          const isAct = Number(p.dataset.timerMin) * 60 === timerDuration;
+          p.className = `timer-preset px-2.5 py-1 rounded-lg border text-xs transition ${
+            isAct ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'border-[var(--border)] hover:bg-[var(--secondary)]'
+          }`;
+        });
+      }
+
+      function stopTimer() {
+        timerRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        updateTimerUI();
+      }
+
+      document.getElementById('timer-start-btn').addEventListener('click', () => {
+        if (timerRunning) {
+          stopTimer();
+          return;
+        }
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          if (timerRemaining <= 1) {
+            const completedMins = Math.round(timerDuration / 60);
+            stopTimer();
+            timerRemaining = timerDuration;
+            const today = todayISO();
+            if (!state.focusLog[today]) state.focusLog[today] = { minutes: 0, sessions: 0 };
+            state.focusLog[today].minutes += completedMins;
+            state.focusLog[today].sessions += 1;
+            saveState();
+            renderAll();
+            showToast(`انتهت جلسة التركيز (${completedMins} دقيقة)! أحسنت.`);
+            return;
+          }
+          timerRemaining -= 1;
+          updateTimerUI();
+        }, 1000);
+      });
+
+      document.getElementById('timer-reset-btn').addEventListener('click', () => {
+        stopTimer();
+        timerRemaining = timerDuration;
+        updateTimerUI();
+      });
+
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopTimer();
+          timerDuration = Number(btn.dataset.timerMin) * 60;
+          timerRemaining = timerDuration;
+          updateTimerUI();
+        });
+      });
+
+      // ==================== MODALS ====================
+
+      const modalRoot = document.getElementById('modal-root');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+
+      function openModal(title, html, onReady) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = html;
+        modalRoot.classList.remove('hidden');
+        modalRoot.classList.add('flex');
+        if (onReady) onReady(modalBody);
+      }
+
+      function closeModal() {
+        modalRoot.classList.add('hidden');
+        modalRoot.classList.remove('flex');
+        modalBody.innerHTML = '';
+      }
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modalRoot.addEventListener('click', (e) => { if (e.target === modalRoot) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modalRoot.classList.contains('hidden')) closeModal(); });
+
+      const inputCls = 'w-full h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm';
+      const labelCls = 'block text-xs font-medium text-[var(--muted-foreground)] mb-1';
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        const html = `
+          <div class="space-y-4">
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(message)}</p>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" id="cancel-confirm" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="button" id="accept-confirm" class="px-4 py-2 rounded-xl bg-[var(--error)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        `;
+        openModal(title, html, (el) => {
+          el.querySelector('#cancel-confirm').addEventListener('click', closeModal);
+          el.querySelector('#accept-confirm').addEventListener('click', () => {
+            closeModal();
+            onConfirm();
+          });
+        });
+      }
+
+      function openTxModal(existing = null, defaultType = 'expense') {
+        const type = existing ? existing.type : defaultType;
+        const html = `
+          <form id="tx-form" class="space-y-3.5">
+            <div>
+              <label class="${labelCls}">النوع</label>
+              <select name="type" id="tx-form-type" class="${inputCls}">
+                <option value="expense" ${type === 'expense' ? 'selected' : ''}>مصروف يومي متغير</option>
+                <option value="fixed" ${type === 'fixed' ? 'selected' : ''}>التزام ثابت (إيجار / فواتير)</option>
+                <option value="income" ${type === 'income' ? 'selected' : ''}>دخل إضافي</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">المبلغ (${escapeHtml(getCurrencySymbol())})</label>
+                <input name="amount" type="number" min="1" step="any" required value="${existing ? existing.amount : ''}" placeholder="مثال: 15000" class="${inputCls} tabular-nums" />
+              </div>
+              <div>
+                <label class="${labelCls}">التاريخ</label>
+                <input name="date" type="date" required value="${existing ? existing.date : todayISO()}" class="${inputCls} tabular-nums" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">الفئة</label>
+              <select name="category" id="tx-form-cat" class="${inputCls}"></select>
+            </div>
+            <div>
+              <label class="${labelCls}">ملاحظة / وصف</label>
+              <input name="note" type="text" value="${existing ? escapeHtml(existing.note || '') : ''}" placeholder="مثال: تسوق بقالة، فاتورة كهرباء..." class="${inputCls}" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${existing ? 'حفظ التعديل' : 'إضافة العملية'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(existing ? 'تعديل عملية مالية' : 'تسجيل عملية مالية', html, (el) => {
+          const typeSel = el.querySelector('#tx-form-type');
+          const catSel = el.querySelector('#tx-form-cat');
+
+          function populateCats() {
+            const list = typeSel.value === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+            catSel.innerHTML = list.map(c => `<option value="${c.id}" ${existing && existing.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+          }
+          populateCats();
+          typeSel.addEventListener('change', populateCats);
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('input[name="amount"]').focus();
+
+          el.querySelector('#tx-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const rec = {
+              id: existing ? existing.id : uid('tx'),
+              type: fd.get('type'),
+              amount: Number(fd.get('amount')),
+              date: fd.get('date') || todayISO(),
+              category: fd.get('category'),
+              note: (fd.get('note') || '').trim(),
+            };
+            if (!rec.amount || rec.amount <= 0) return;
+            if (existing) {
+              const idx = state.transactions.findIndex(t => t.id === existing.id);
+              if (idx >= 0) state.transactions[idx] = rec;
+            } else {
+              state.transactions.push(rec);
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'تم تحديث العملية.' : 'تمت إضافة العملية المالية.');
+          });
+        });
+      }
+
+      function openTaskModal(existing = null) {
+        const html = `
+          <form id="task-form" class="space-y-3.5">
+            <div>
+              <label class="${labelCls}">عنوان المهمة</label>
+              <input name="title" type="text" required value="${existing ? escapeHtml(existing.title) : ''}" placeholder="مثال: إنهاء التقرير الشهري" class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">تاريخ الاستحقاق</label>
+                <input name="dueDate" type="date" required value="${existing ? existing.dueDate : todayISO()}" class="${inputCls} tabular-nums" />
+              </div>
+              <div>
+                <label class="${labelCls}">المدة المتوقعة (دقيقة)</label>
+                <input name="duration" type="number" min="5" step="5" value="${existing ? (existing.duration || 30) : 30}" class="${inputCls} tabular-nums" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">الأولوية</label>
+                <select name="priority" class="${inputCls}">
+                  <option value="high" ${existing && existing.priority === 'high' ? 'selected' : ''}>عالية</option>
+                  <option value="medium" ${!existing || existing.priority === 'medium' ? 'selected' : ''}>متوسطة</option>
+                  <option value="low" ${existing && existing.priority === 'low' ? 'selected' : ''}>منخفضة</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">التصنيف</label>
+                <select name="category" class="${inputCls}">
+                  ${TIME_CATEGORIES.map(c => `<option value="${c.id}" ${existing && existing.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${existing ? 'حفظ التعديل' : 'إضافة المهمة'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(existing ? 'تعديل مهمة' : 'مهمة جديدة', html, (el) => {
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('input[name="title"]').focus();
+          el.querySelector('#task-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const rec = {
+              id: existing ? existing.id : uid('tk'),
+              title: (fd.get('title') || '').trim(),
+              dueDate: fd.get('dueDate') || todayISO(),
+              duration: Number(fd.get('duration')) || 0,
+              priority: fd.get('priority'),
+              category: fd.get('category'),
+              done: existing ? existing.done : false,
+            };
+            if (!rec.title) return;
+            if (existing) {
+              const idx = state.tasks.findIndex(t => t.id === existing.id);
+              if (idx >= 0) state.tasks[idx] = rec;
+            } else {
+              state.tasks.push(rec);
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'تم تحديث المهمة.' : 'تمت إضافة المهمة.');
+          });
+        });
+      }
+
+      function openBlockModal(existing = null) {
+        const html = `
+          <form id="block-form" class="space-y-3.5">
+            <div>
+              <label class="${labelCls}">النشاط</label>
+              <input name="title" type="text" required value="${existing ? escapeHtml(existing.title) : ''}" placeholder="مثال: جلسة دراسة أو عمل عميق" class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="${labelCls}">اليوم</label>
+                <input name="date" type="date" required value="${existing ? existing.date : (state.scheduleDate || todayISO())}" class="${inputCls} tabular-nums px-2" />
+              </div>
+              <div>
+                <label class="${labelCls}">من</label>
+                <input name="start" type="time" required value="${existing ? existing.start : '09:00'}" class="${inputCls} tabular-nums px-2" />
+              </div>
+              <div>
+                <label class="${labelCls}">إلى</label>
+                <input name="end" type="time" required value="${existing ? existing.end : '10:00'}" class="${inputCls} tabular-nums px-2" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">التصنيف</label>
+              <select name="category" class="${inputCls}">
+                ${TIME_CATEGORIES.map(c => `<option value="${c.id}" ${existing && existing.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${existing ? 'حفظ' : 'إضافة للجدول'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(existing ? 'تعديل فترة زمنية' : 'إضافة فترة لجدول اليوم', html, (el) => {
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('input[name="title"]').focus();
+          el.querySelector('#block-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const rec = {
+              id: existing ? existing.id : uid('tb'),
+              title: (fd.get('title') || '').trim(),
+              date: fd.get('date') || todayISO(),
+              start: fd.get('start'),
+              end: fd.get('end'),
+              category: fd.get('category'),
+              done: existing ? existing.done : false,
+            };
+            if (!rec.title || diffMinutes(rec.start, rec.end) <= 0) {
+              showToast('يرجى التأكد من أن وقت النهاية بعد وقت البداية.');
+              return;
+            }
+            if (existing) {
+              const idx = state.timeBlocks.findIndex(b => b.id === existing.id);
+              if (idx >= 0) state.timeBlocks[idx] = rec;
+            } else {
+              state.timeBlocks.push(rec);
+            }
+            state.scheduleDate = rec.date;
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'تم تحديث الفترة الزمنية.' : 'تمت إضافة الفترة إلى جدولك.');
+          });
+        });
+      }
+
+      function openGoalModal(existing = null) {
+        const html = `
+          <form id="goal-form" class="space-y-3.5">
+            <div>
+              <label class="${labelCls}">اسم الهدف</label>
+              <input name="name" type="text" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="مثال: صندوق الطوارئ" class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">المبلغ المستهدف (${escapeHtml(getCurrencySymbol())})</label>
+                <input name="target" type="number" min="1" required value="${existing ? existing.target : ''}" class="${inputCls} tabular-nums" />
+              </div>
+              <div>
+                <label class="${labelCls}">المدخر حالياً</label>
+                <input name="saved" type="number" min="0" value="${existing ? existing.saved : 0}" class="${inputCls} tabular-nums" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">الادخار الشهري المخطط (اختياري)</label>
+              <input name="monthlyPlan" type="number" min="0" value="${existing ? (existing.monthlyPlan || 0) : 0}" class="${inputCls} tabular-nums" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${existing ? 'حفظ' : 'إنشاء الهدف'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(existing ? 'تعديل هدف الادخار' : 'هدف ادخار جديد', html, (el) => {
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('#goal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const rec = {
+              id: existing ? existing.id : uid('gl'),
+              name: (fd.get('name') || '').trim(),
+              target: Number(fd.get('target')) || 0,
+              saved: Math.max(0, Number(fd.get('saved')) || 0),
+              monthlyPlan: Math.max(0, Number(fd.get('monthlyPlan')) || 0),
+            };
+            if (!rec.name || rec.target <= 0) return;
+            if (existing) {
+              const idx = state.goals.findIndex(g => g.id === existing.id);
+              if (idx >= 0) state.goals[idx] = rec;
+            } else {
+              state.goals.push(rec);
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'تم تحديث الهدف.' : 'تم إنشاء هدف الادخار.');
+          });
+        });
+      }
+
+      function openDepositModal(goal) {
+        const html = `
+          <form id="dep-form" class="space-y-3.5">
+            <p class="text-xs text-[var(--muted-foreground)]">إيداع مبلغ إلى هدف: <strong class="text-[var(--foreground)]">${escapeHtml(goal.name)}</strong></p>
+            <div>
+              <label class="${labelCls}">مبلغ الإيداع (${escapeHtml(getCurrencySymbol())})</label>
+              <input name="amount" type="number" min="1" required placeholder="مثال: 100000" class="${inputCls} tabular-nums" />
+            </div>
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input type="checkbox" name="recordTx" class="custom-check" checked />
+              <span>تسجيل المبلغ أيضاً كعملية تحويل للادخار في سجل المصاريف</span>
+            </label>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">إيداع</button>
+            </div>
+          </form>
+        `;
+        openModal('إيداع في هدف ادخار', html, (el) => {
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('input[name="amount"]').focus();
+          el.querySelector('#dep-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const amt = Number(fd.get('amount')) || 0;
+            if (amt <= 0) return;
+            goal.saved += amt;
+            if (fd.get('recordTx')) {
+              state.transactions.push({
+                id: uid('tx'),
+                type: 'expense',
+                category: 'savings_transfer',
+                amount: amt,
+                date: todayISO(),
+                note: `إيداع لهدف: ${goal.name}`,
+              });
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(`تم إيداع ${formatMoney(amt)} في ${goal.name}.`);
+          });
+        });
+      }
+
+      function openSettingsModal() {
+        const s = state.settings;
+        const html = `
+          <form id="settings-form" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">الراتب الشهري</label>
+                <input name="salary" type="number" min="0" step="any" value="${s.salary}" class="${inputCls} tabular-nums" />
+              </div>
+              <div>
+                <label class="${labelCls}">العملة</label>
+                <select name="currency" class="${inputCls}">
+                  ${CURRENCIES.map(c => `<option value="${c.code}" ${s.currency === c.code ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">يوم استلام الراتب من كل شهر (1 - 28)</label>
+              <input name="payday" type="number" min="1" max="28" value="${s.payday}" class="${inputCls} tabular-nums" />
+            </div>
+            <div class="pt-1 border-t border-[var(--border)] space-y-2">
+              <div class="text-xs font-semibold">نسب تقسيم الراتب (المجموع 100%)</div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="${labelCls}">أساسيات %</label>
+                  <input name="ruleNeeds" type="number" min="0" max="100" value="${s.ruleNeeds}" class="${inputCls} tabular-nums" />
+                </div>
+                <div>
+                  <label class="${labelCls}">رغبات %</label>
+                  <input name="ruleWants" type="number" min="0" max="100" value="${s.ruleWants}" class="${inputCls} tabular-nums" />
+                </div>
+                <div>
+                  <label class="${labelCls}">ادخار %</label>
+                  <input name="ruleSavings" type="number" min="0" max="100" value="${s.ruleSavings}" class="${inputCls} tabular-nums" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">حفظ الإعدادات</button>
+            </div>
+          </form>
+
+          <div class="pt-4 border-t border-[var(--border)] space-y-2.5">
+            <div class="text-xs font-semibold">إدارة البيانات والنسخ الاحتياطي</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-export-json" type="button" class="py-2 rounded-xl border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">تصدير نسخة (JSON)</button>
+              <label class="py-2 rounded-xl border border-[var(--border)] text-xs hover:bg-[var(--secondary)] text-center cursor-pointer">
+                استيراد نسخة
+                <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-load-sample" type="button" class="py-2 rounded-xl border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">استعادة بيانات تجريبية</button>
+              <button id="btn-wipe-data" type="button" class="py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--error)] hover:bg-[var(--secondary)]">مسح جميع البيانات</button>
+            </div>
+          </div>
+        `;
+
+        openModal('إعدادات الراتب والبيانات', html, (el) => {
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('#settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const n = Number(fd.get('ruleNeeds')) || 0;
+            const w = Number(fd.get('ruleWants')) || 0;
+            const sv = Number(fd.get('ruleSavings')) || 0;
+            if (n + w + sv !== 100) {
+              showToast('مجموع نسب تقسيم الراتب يجب أن يساوي 100%.');
+              return;
+            }
+            state.settings = {
+              salary: Math.max(0, Number(fd.get('salary')) || 0),
+              currency: fd.get('currency'),
+              payday: Math.min(28, Math.max(1, Number(fd.get('payday')) || 1)),
+              ruleNeeds: n,
+              ruleWants: w,
+              ruleSavings: sv,
+            };
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('تم حفظ الإعدادات بنجاح.');
+          });
+
+          el.querySelector('#btn-export-json').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `munazzim-backup-${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('تم تصدير النسخة الاحتياطية.');
+          });
+
+          el.querySelector('#input-import-json').addEventListener('change', (ev) => {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const imported = JSON.parse(String(reader.result));
+                state = { ...buildEmptyState(), ...imported, isSample: false };
+                saveState();
+                closeModal();
+                renderAll();
+                showToast('تم استيراد البيانات بنجاح.');
+              } catch {
+                showToast('تعذّر قراءة ملف النسخة الاحتياطية.');
+              }
+            };
+            reader.readAsText(file);
+          });
+
+          el.querySelector('#btn-load-sample').addEventListener('click', () => {
+            state = buildSampleState();
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('تمت استعادة البيانات التجريبية.');
+          });
+
+          el.querySelector('#btn-wipe-data').addEventListener('click', () => {
+            openConfirmModal(
+              'مسح جميع البيانات',
+              'هل أنت متأكد من مسح جميع بياناتك والبدء من جديد؟ يمكنك تصدير نسخة احتياطية قبل ذلك.',
+              'نعم، مسح الكل',
+              () => {
+                state = buildEmptyState();
+                saveState();
+                renderAll();
+                showToast('تم مسح البيانات بنجاح.');
+              }
+            );
+          });
+        });
+      }
+
+      function openBudgetsModal() {
+        const cats = EXPENSE_CATEGORIES.filter(c => c.group !== 'saving');
+        const html = `
+          <form id="budgets-form" class="space-y-3">
+            <p class="text-xs text-[var(--muted-foreground)]">اترك الحقل فارغاً أو 0 لإلغاء السقف لتلك الفئة.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${cats.map(c => `
+                <div>
+                  <label class="${labelCls}">${escapeHtml(c.name)}</label>
+                  <input name="b_${c.id}" type="number" min="0" value="${state.categoryBudgets[c.id] || ''}" placeholder="بدون حد" class="${inputCls} tabular-nums" />
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">حفظ السقوف</button>
+            </div>
+          </form>
+        `;
+        openModal('تعديل سقوف الصرف الشهرية', html, (el) => {
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('#budgets-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const next = {};
+            cats.forEach(c => {
+              const v = Number(fd.get(`b_${c.id}`)) || 0;
+              if (v > 0) next[c.id] = v;
+            });
+            state.categoryBudgets = next;
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('تم حفظ سقوف الصرف.');
+          });
+        });
+      }
+
+      function computeNextDueDate(frequency, dayOfMonth) {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const d = Math.max(1, Math.min(28, Number(dayOfMonth) || 1));
+        if (frequency === 'weekly') {
+          return offsetDateISO(7);
+        }
+        if (frequency === 'yearly') {
+          const target = new Date(y, m, d);
+          if (target < new Date(y, m, now.getDate())) target.setFullYear(y + 1);
+          return toISODate(target);
+        }
+        const target = new Date(y, m, d);
+        return toISODate(target);
+      }
+
+      function advanceNextDueDate(rec) {
+        const base = rec.nextDueDate ? new Date(rec.nextDueDate + 'T12:00:00') : new Date();
+        if (rec.frequency === 'weekly') {
+          base.setDate(base.getDate() + 7);
+        } else if (rec.frequency === 'yearly') {
+          base.setFullYear(base.getFullYear() + 1);
+        } else {
+          const d = Math.max(1, Math.min(28, Number(rec.dayOfMonth) || base.getDate() || 1));
+          base.setMonth(base.getMonth() + 1);
+          base.setDate(d);
+        }
+        return toISODate(base);
+      }
+
+      function postRecurringExpense(rec, silent = false) {
+        const today = todayISO();
+        state.transactions.push({
+          id: uid('tx'),
+          type: 'fixed',
+          category: rec.category || 'housing',
+          amount: Number(rec.amount) || 0,
+          date: today,
+          note: `${rec.title} (مصروف متكرر)`,
+          recurringId: rec.id,
+        });
+        if (rec.frequency === 'weekly') {
+          rec.lastPostedDate = today;
+        } else {
+          rec.lastPostedMonth = currentMonthKey();
+          rec.lastPostedDate = today;
+        }
+        rec.nextDueDate = advanceNextDueDate(rec);
+        if (!silent) {
+          saveState();
+          renderAll();
+          showToast(`تم تسجيل «${rec.title}» (${formatMoney(rec.amount)}) في سجل المصاريف.`);
+        }
+      }
+
+      function openRecurringModal(existing = null) {
+        const freq = existing ? existing.frequency : 'monthly';
+        const cats = EXPENSE_CATEGORIES.filter(c => c.group !== 'saving' && c.id !== 'debt_payment');
+        const html = `
+          <form id="rec-form" class="space-y-3.5">
+            <div>
+              <label class="${labelCls}">اسم المصروف المتكرر</label>
+              <input name="title" type="text" required value="${existing ? escapeHtml(existing.title) : ''}" placeholder="مثال: إيجار السكن، اشتراك الإنترنت، مولدة..." class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">المبلغ (${escapeHtml(getCurrencySymbol())})</label>
+                <input name="amount" type="number" min="1" step="any" required value="${existing ? existing.amount : ''}" class="${inputCls} tabular-nums" />
+              </div>
+              <div>
+                <label class="${labelCls}">التكرار</label>
+                <select name="frequency" id="rec-freq" class="${inputCls}">
+                  <option value="monthly" ${freq === 'monthly' ? 'selected' : ''}>شهري</option>
+                  <option value="weekly" ${freq === 'weekly' ? 'selected' : ''}>أسبوعي</option>
+                  <option value="yearly" ${freq === 'yearly' ? 'selected' : ''}>سنوي</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">الفئة</label>
+                <select name="category" class="${inputCls}">
+                  ${cats.map(c => `<option value="${c.id}" ${existing && existing.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div id="rec-day-wrap">
+                <label class="${labelCls}">يوم الاستحقاق (1 - 28)</label>
+                <input name="dayOfMonth" type="number" min="1" max="28" value="${existing ? (existing.dayOfMonth || 1) : 1}" class="${inputCls} tabular-nums" />
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${existing ? 'حفظ التعديل' : 'إضافة المصروف المتكرر'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(existing ? 'تعديل مصروف متكرر' : 'مصروف متكرر جديد', html, (el) => {
+          const freqSel = el.querySelector('#rec-freq');
+          const dayWrap = el.querySelector('#rec-day-wrap');
+          const toggleDay = () => { dayWrap.classList.toggle('hidden', freqSel.value === 'weekly'); };
+          toggleDay();
+          freqSel.addEventListener('change', toggleDay);
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('input[name="title"]').focus();
+
+          el.querySelector('#rec-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const f = fd.get('frequency');
+            const day = Math.min(28, Math.max(1, Number(fd.get('dayOfMonth')) || 1));
+            const rec = {
+              id: existing ? existing.id : uid('rec'),
+              title: (fd.get('title') || '').trim(),
+              amount: Number(fd.get('amount')) || 0,
+              frequency: f,
+              category: fd.get('category'),
+              dayOfMonth: day,
+              active: existing ? existing.active !== false : true,
+              lastPostedMonth: existing ? (existing.lastPostedMonth || '') : '',
+              lastPostedDate: existing ? (existing.lastPostedDate || '') : '',
+              nextDueDate: existing ? existing.nextDueDate : computeNextDueDate(f, day),
+            };
+            if (!rec.title || rec.amount <= 0) return;
+            if (existing) {
+              const idx = state.recurring.findIndex(r => r.id === existing.id);
+              if (idx >= 0) state.recurring[idx] = rec;
+            } else {
+              state.recurring.push(rec);
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'تم تحديث المصروف المتكرر.' : 'تمت إضافة المصروف المتكرر.');
+          });
+        });
+      }
+
+      function openDebtModal(existing = null, defaultDir = 'owe', defaultKind = 'installment') {
+        const dir = existing ? existing.direction : defaultDir;
+        const kind = existing ? existing.kind : defaultKind;
+        const html = `
+          <form id="debt-form" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">الاتجاه</label>
+                <select name="direction" id="debt-dir" class="${inputCls}">
+                  <option value="owe" ${dir === 'owe' ? 'selected' : ''}>عليّ (دين أو قسط أدفعه)</option>
+                  <option value="owed_to_me" ${dir === 'owed_to_me' ? 'selected' : ''}>لي عند الآخرين (مستحق لي)</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">النوع</label>
+                <select name="kind" id="debt-kind" class="${inputCls}">
+                  <option value="installment" ${kind === 'installment' ? 'selected' : ''}>أقساط شهرية</option>
+                  <option value="debt" ${kind === 'debt' ? 'selected' : ''}>دين عام / سلفة</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">الوصف / عنوان القسط أو الدين</label>
+              <input name="title" type="text" required value="${existing ? escapeHtml(existing.title) : ''}" placeholder="مثال: قسط جهاز لابتوب، سلفة من أحمد..." class="${inputCls}" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">الجهة / اسم الشخص (اختياري)</label>
+                <input name="person" type="text" value="${existing ? escapeHtml(existing.person || '') : ''}" placeholder="مثال: شركة، صديق..." class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">إجمالي المبلغ (${escapeHtml(getCurrencySymbol())})</label>
+                <input name="totalAmount" type="number" min="1" step="any" required value="${existing ? existing.totalAmount : ''}" class="${inputCls} tabular-nums" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">المدفوع / المحصّل مسبقاً</label>
+                <input name="paidAmount" type="number" min="0" step="any" value="${existing ? (existing.paidAmount || 0) : 0}" class="${inputCls} tabular-nums" />
+              </div>
+              <div id="debt-due-date-wrap">
+                <label class="${labelCls}">تاريخ الاستحقاق النهائي (اختياري)</label>
+                <input name="dueDate" type="date" value="${existing ? (existing.dueDate || '') : ''}" class="${inputCls} tabular-nums" />
+              </div>
+            </div>
+            <div id="debt-inst-fields" class="grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div>
+                <label class="${labelCls}">قيمة القسط</label>
+                <input name="monthlyPayment" type="number" min="0" step="any" value="${existing ? (existing.monthlyPayment || '') : ''}" placeholder="شهرياً" class="${inputCls} tabular-nums px-2" />
+              </div>
+              <div>
+                <label class="${labelCls}">عدد الأقساط</label>
+                <input name="installmentsTotal" type="number" min="0" value="${existing ? (existing.installmentsTotal || '') : ''}" placeholder="مثال: 12" class="${inputCls} tabular-nums px-2" />
+              </div>
+              <div>
+                <label class="${labelCls}">يوم الاستحقاق</label>
+                <input name="dueDay" type="number" min="1" max="28" value="${existing ? (existing.dueDay || 1) : 1}" class="${inputCls} tabular-nums px-2" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">ملاحظات (اختياري)</label>
+              <input name="notes" type="text" value="${existing ? escapeHtml(existing.notes || '') : ''}" placeholder="تفاصيل إضافية..." class="${inputCls}" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${existing ? 'حفظ التعديل' : 'إضافة السجل'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(existing ? 'تعديل دين / قسط' : 'إضافة دين أو قسط', html, (el) => {
+          const kindSel = el.querySelector('#debt-kind');
+          const instWrap = el.querySelector('#debt-inst-fields');
+          const syncKind = () => { instWrap.classList.toggle('hidden', kindSel.value !== 'installment'); };
+          syncKind();
+          kindSel.addEventListener('change', syncKind);
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('input[name="title"]').focus();
+
+          el.querySelector('#debt-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const total = Number(fd.get('totalAmount')) || 0;
+            const paid = Math.min(total, Math.max(0, Number(fd.get('paidAmount')) || 0));
+            const k = fd.get('kind');
+            const mPay = k === 'installment' ? Math.max(0, Number(fd.get('monthlyPayment')) || 0) : 0;
+            const iTot = k === 'installment' ? Math.max(0, Number(fd.get('installmentsTotal')) || 0) : 0;
+            const iPaid = mPay > 0 ? Math.min(iTot || 999, Math.floor(paid / mPay)) : (existing ? (existing.installmentsPaid || 0) : 0);
+
+            const rec = {
+              id: existing ? existing.id : uid('db'),
+              direction: fd.get('direction'),
+              kind: k,
+              title: (fd.get('title') || '').trim(),
+              person: (fd.get('person') || '').trim(),
+              totalAmount: total,
+              paidAmount: paid,
+              monthlyPayment: mPay,
+              installmentsTotal: iTot,
+              installmentsPaid: iPaid,
+              dueDay: Math.min(28, Math.max(1, Number(fd.get('dueDay')) || 1)),
+              dueDate: fd.get('dueDate') || '',
+              notes: (fd.get('notes') || '').trim(),
+              history: existing && Array.isArray(existing.history) ? existing.history : [],
+            };
+            if (!rec.title || rec.totalAmount <= 0) return;
+            if (existing) {
+              const idx = state.debts.findIndex(d => d.id === existing.id);
+              if (idx >= 0) state.debts[idx] = rec;
+            } else {
+              state.debts.push(rec);
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'تم تحديث السجل.' : 'تمت إضافة الدين / القسط بنجاح.');
+          });
+        });
+      }
+
+      function openDebtPaymentModal(debt) {
+        const isOwe = debt.direction === 'owe';
+        const remaining = Math.max(0, Number(debt.totalAmount) - Number(debt.paidAmount || 0));
+        const suggested = debt.monthlyPayment > 0 ? Math.min(remaining, Number(debt.monthlyPayment)) : remaining;
+        const verb = isOwe ? 'دفع قسط / سداد' : 'تحصيل دفعة';
+        const html = `
+          <form id="debt-pay-form" class="space-y-3.5">
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">${escapeHtml(debt.title)}</div>
+              <div class="text-[var(--muted-foreground)] tabular-nums">المتبقي حالياً: <strong class="text-[var(--foreground)]">${escapeHtml(formatMoney(remaining))}</strong> من أصل ${escapeHtml(formatMoney(debt.totalAmount))}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="${labelCls}">المبلغ (${escapeHtml(getCurrencySymbol())})</label>
+                <input name="amount" type="number" min="1" step="any" max="${remaining}" required value="${suggested}" class="${inputCls} tabular-nums" />
+              </div>
+              <div>
+                <label class="${labelCls}">التاريخ</label>
+                <input name="date" type="date" required value="${todayISO()}" class="${inputCls} tabular-nums" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">ملاحظة (اختياري)</label>
+              <input name="note" type="text" placeholder="${isOwe ? 'مثال: قسط شهر ديسمبر' : 'مثال: دفعة مسترجعة'}" class="${inputCls}" />
+            </div>
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input type="checkbox" name="recordTx" class="custom-check" checked />
+              <span>${isOwe ? 'تسجيل المبلغ كمصروف ثابت (أقساط وديون) في سجل العمليات' : 'تسجيل المبلغ كدخل إضافي (تحصيل دين) في سجل العمليات'}</span>
+            </label>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">${isOwe ? 'تأكيد السداد' : 'تأكيد التحصيل'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(verb, html, (el) => {
+          el.querySelector('#cancel-modal').addEventListener('click', closeModal);
+          el.querySelector('input[name="amount"]').focus();
+          el.querySelector('#debt-pay-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const amt = Math.min(remaining, Number(fd.get('amount')) || 0);
+            const date = fd.get('date') || todayISO();
+            const note = (fd.get('note') || '').trim();
+            if (amt <= 0) return;
+
+            debt.paidAmount = Math.min(debt.totalAmount, Number(debt.paidAmount || 0) + amt);
+            if (!Array.isArray(debt.history)) debt.history = [];
+            debt.history.push({ id: uid('pay'), amount: amt, date, note });
+            if (debt.kind === 'installment' && debt.monthlyPayment > 0) {
+              debt.installmentsPaid = Math.min(
+                debt.installmentsTotal || 999,
+                Math.round(debt.paidAmount / debt.monthlyPayment)
+              );
+            }
+
+            if (fd.get('recordTx')) {
+              state.transactions.push({
+                id: uid('tx'),
+                type: isOwe ? 'fixed' : 'income',
+                category: isOwe ? 'debt_payment' : 'debt_collection',
+                amount: amt,
+                date,
+                note: note ? `${debt.title} — ${note}` : (isOwe ? `سداد: ${debt.title}` : `تحصيل: ${debt.title}`),
+                debtId: debt.id,
+              });
+            }
+
+            saveState();
+            closeModal();
+            renderAll();
+            const doneNow = debt.paidAmount >= debt.totalAmount;
+            showToast(doneNow ? `تم تسديد «${debt.title}» بالكامل 🎉` : `تم تسجيل ${formatMoney(amt)} بنجاح.`);
+          });
+        });
+      }
+
+      function openDebtHistoryModal(debt) {
+        const list = Array.isArray(debt.history) ? [...debt.history].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
+        const html = `
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">${escapeHtml(debt.title)}</div>
+              <div class="text-[var(--muted-foreground)] tabular-nums">المدفوع: ${escapeHtml(formatMoney(debt.paidAmount))} من ${escapeHtml(formatMoney(debt.totalAmount))}</div>
+            </div>
+            ${list.length ? `
+              <div class="divide-y divide-[var(--border)]">
+                ${list.map(p => `
+                  <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-medium truncate">${escapeHtml(p.note || (debt.direction === 'owe' ? 'دفعة سداد' : 'دفعة تحصيل'))}</div>
+                      <div class="text-[var(--muted-foreground)] tabular-nums">${escapeHtml(formatShortDate(p.date))} (${escapeHtml(p.date)})</div>
+                    </div>
+                    <span class="font-semibold tabular-nums shrink-0 ${debt.direction === 'owe' ? 'text-[var(--foreground)]' : 'text-[var(--success)]'}">${escapeHtml(formatMoney(p.amount))}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">لا توجد دفعات مسجلة في السجل بعد.</div>`}
+            <div class="flex justify-end pt-1">
+              <button type="button" id="close-hist" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إغلاق</button>
+            </div>
+          </div>
+        `;
+        openModal('سجل الدفعات', html, (el) => {
+          el.querySelector('#close-hist').addEventListener('click', closeModal);
+        });
+      }
+
+      // ==================== EVENT DELEGATION ====================
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('btn-toggle-privacy').addEventListener('click', () => {
+        state.privacy = !state.privacy;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-quick-expense').addEventListener('click', () => openTxModal(null, 'expense'));
+      document.getElementById('btn-edit-salary').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-edit-rules').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-edit-budgets').addEventListener('click', openBudgetsModal);
+
+      document.getElementById('btn-clear-sample').addEventListener('click', () => {
+        openConfirmModal(
+          'البدء ببيانات فارغة',
+          'هل تريد مسح البيانات التجريبية والبدء بإدخال راتبك ومهامك الخاصة؟',
+          'نعم، ابدأ من جديد',
+          () => {
+            state = buildEmptyState();
+            saveState();
+            renderAll();
+            showToast('تم البدء بمساحة عمل فارغة. أضف راتبك من الإعدادات!');
+          }
+        );
+      });
+
+      document.getElementById('tx-search').addEventListener('input', renderTransactionsList);
+      document.getElementById('tx-filter-type').addEventListener('change', renderTransactionsList);
+      document.getElementById('tx-filter-cat').addEventListener('change', renderTransactionsList);
+
+      document.getElementById('schedule-date').addEventListener('change', (e) => {
+        state.scheduleDate = e.target.value || todayISO();
+        saveState();
+        renderTime();
+      });
+
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.taskFilter = btn.dataset.taskFilter;
+          saveState();
+          renderTime();
+        });
+      });
+
+      // Global click delegation for dynamic items
+      document.body.addEventListener('click', (e) => {
+        const goto = e.target.closest('[data-goto]');
+        if (goto) {
+          state.activeTab = goto.dataset.goto;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const openM = e.target.closest('[data-open-modal]');
+        if (openM) {
+          const kind = openM.dataset.openModal;
+          if (kind === 'tx') openTxModal(null, openM.dataset.txType || 'expense');
+          if (kind === 'task') openTaskModal(null);
+          if (kind === 'block') openBlockModal(null);
+          if (kind === 'goal') openGoalModal(null);
+          if (kind === 'recurring') openRecurringModal(null);
+          if (kind === 'debt') openDebtModal(null, openM.dataset.debtDirection || 'owe', openM.dataset.debtKind || 'installment');
+          return;
+        }
+
+        const editTx = e.target.closest('[data-edit-tx]');
+        if (editTx) {
+          const tx = state.transactions.find(t => t.id === editTx.dataset.editTx);
+          if (tx) openTxModal(tx);
+          return;
+        }
+
+        const delTx = e.target.closest('[data-delete-tx]');
+        if (delTx) {
+          const id = delTx.dataset.deleteTx;
+          const idx = state.transactions.findIndex(t => t.id === id);
+          if (idx >= 0) {
+            const removed = state.transactions.splice(idx, 1)[0];
+            saveState();
+            renderAll();
+            showToast('تم حذف العملية المالية.', () => {
+              state.transactions.splice(idx, 0, removed);
+              saveState();
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        const editTask = e.target.closest('[data-edit-task]');
+        if (editTask) {
+          const task = state.tasks.find(t => t.id === editTask.dataset.editTask);
+          if (task) openTaskModal(task);
+          return;
+        }
+
+        const delTask = e.target.closest('[data-delete-task]');
+        if (delTask) {
+          const id = delTask.dataset.deleteTask;
+          const idx = state.tasks.findIndex(t => t.id === id);
+          if (idx >= 0) {
+            const removed = state.tasks.splice(idx, 1)[0];
+            saveState();
+            renderAll();
+            showToast('تم حذف المهمة.', () => {
+              state.tasks.splice(idx, 0, removed);
+              saveState();
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        const editBlock = e.target.closest('[data-edit-block]');
+        if (editBlock) {
+          const b = state.timeBlocks.find(x => x.id === editBlock.dataset.editBlock);
+          if (b) openBlockModal(b);
+          return;
+        }
+
+        const delBlock = e.target.closest('[data-delete-block]');
+        if (delBlock) {
+          const id = delBlock.dataset.deleteBlock;
+          const idx = state.timeBlocks.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            const removed = state.timeBlocks.splice(idx, 1)[0];
+            saveState();
+            renderAll();
+            showToast('تم حذف الفترة الزمنية.', () => {
+              state.timeBlocks.splice(idx, 0, removed);
+              saveState();
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        const editGoal = e.target.closest('[data-edit-goal]');
+        if (editGoal) {
+          const g = state.goals.find(x => x.id === editGoal.dataset.editGoal);
+          if (g) openGoalModal(g);
+          return;
+        }
+
+        const delGoal = e.target.closest('[data-delete-goal]');
+        if (delGoal) {
+          const id = delGoal.dataset.deleteGoal;
+          const idx = state.goals.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            const removed = state.goals.splice(idx, 1)[0];
+            saveState();
+            renderAll();
+            showToast('تم حذف الهدف.', () => {
+              state.goals.splice(idx, 0, removed);
+              saveState();
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        const depGoal = e.target.closest('[data-deposit-goal]');
+        if (depGoal) {
+          const g = state.goals.find(x => x.id === depGoal.dataset.depositGoal);
+          if (g) openDepositModal(g);
+          return;
+        }
+
+        const postRec = e.target.closest('[data-post-recurring]');
+        if (postRec) {
+          const r = state.recurring.find(x => x.id === postRec.dataset.postRecurring);
+          if (r) postRecurringExpense(r);
+          return;
+        }
+
+        const postAllDue = e.target.closest('#btn-post-all-due');
+        if (postAllDue) {
+          const dueItems = state.recurring.filter(r => r.active && isRecurringDueThisMonth(r) && !isRecurringPostedThisPeriod(r));
+          if (!dueItems.length) {
+            showToast('لا توجد مصاريف متكررة مستحقة حالياً.');
+            return;
+          }
+          dueItems.forEach(r => postRecurringExpense(r, true));
+          saveState();
+          renderAll();
+          showToast(`تم تسجيل ${dueItems.length} مصروفات متكررة في السجل.`);
+          return;
+        }
+
+        const editRec = e.target.closest('[data-edit-recurring]');
+        if (editRec) {
+          const r = state.recurring.find(x => x.id === editRec.dataset.editRecurring);
+          if (r) openRecurringModal(r);
+          return;
+        }
+
+        const delRec = e.target.closest('[data-delete-recurring]');
+        if (delRec) {
+          const id = delRec.dataset.deleteRecurring;
+          const idx = state.recurring.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            const removed = state.recurring.splice(idx, 1)[0];
+            saveState();
+            renderAll();
+            showToast('تم حذف المصروف المتكرر.', () => {
+              state.recurring.splice(idx, 0, removed);
+              saveState();
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        const debtFilterBtn = e.target.closest('[data-debt-filter]');
+        if (debtFilterBtn) {
+          state.debtFilter = debtFilterBtn.dataset.debtFilter;
+          saveState();
+          renderCommitments();
+          return;
+        }
+
+        const payDebt = e.target.closest('[data-pay-debt]');
+        if (payDebt) {
+          const d = state.debts.find(x => x.id === payDebt.dataset.payDebt);
+          if (d) openDebtPaymentModal(d);
+          return;
+        }
+
+        const histDebt = e.target.closest('[data-history-debt]');
+        if (histDebt) {
+          const d = state.debts.find(x => x.id === histDebt.dataset.historyDebt);
+          if (d) openDebtHistoryModal(d);
+          return;
+        }
+
+        const editDebt = e.target.closest('[data-edit-debt]');
+        if (editDebt) {
+          const d = state.debts.find(x => x.id === editDebt.dataset.editDebt);
+          if (d) openDebtModal(d);
+          return;
+        }
+
+        const delDebt = e.target.closest('[data-delete-debt]');
+        if (delDebt) {
+          const id = delDebt.dataset.deleteDebt;
+          const idx = state.debts.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            const removed = state.debts.splice(idx, 1)[0];
+            saveState();
+            renderAll();
+            showToast('تم حذف السجل.', () => {
+              state.debts.splice(idx, 0, removed);
+              saveState();
+              renderAll();
+            });
+          }
+        }
+      });
+
+      document.body.addEventListener('change', (e) => {
+        const toggleTask = e.target.closest('[data-toggle-task]');
+        if (toggleTask) {
+          const task = state.tasks.find(t => t.id === toggleTask.dataset.toggleTask);
+          if (task) {
+            task.done = toggleTask.checked;
+            saveState();
+            renderAll();
+          }
+          return;
+        }
+
+        const toggleBlock = e.target.closest('[data-toggle-block]');
+        if (toggleBlock) {
+          const b = state.timeBlocks.find(x => x.id === toggleBlock.dataset.toggleBlock);
+          if (b) {
+            b.done = toggleBlock.checked;
+            saveState();
+            renderAll();
+          }
+          return;
+        }
+
+        const toggleRec = e.target.closest('[data-toggle-recurring]');
+        if (toggleRec) {
+          const r = state.recurring.find(x => x.id === toggleRec.dataset.toggleRecurring);
+          if (r) {
+            r.active = toggleRec.checked;
+            saveState();
+            renderAll();
+            showToast(r.active ? 'تم تفعيل المصروف المتكرر.' : 'تم إيقاف المصروف المتكرر مؤقتاً.');
+          }
+        }
+      });
+
+      // Re-render on theme change
+      window.addEventListener('themechange', renderAll);
+
+      // Register Service Worker for offline PWA install
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
